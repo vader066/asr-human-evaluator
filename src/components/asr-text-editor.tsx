@@ -200,7 +200,7 @@ function WordButton({
               value={insertValue}
               onChange={(e) => setInsertValue(e.target.value)}
               placeholder="Enter insertion"
-              className="absolute -top-[30%] left-0 pr-0 w-fit  border border-black/10 text-sm focus:outline-0 bg-white px-4 py-3 rounded-2xl -translate-y-full"
+              className="absolute -top-[30%] left-0 pr-0 max-w-37.5 border border-black/10 text-sm focus:outline-0 bg-white px-4 py-3 rounded-2xl -translate-y-full"
             />
           )}
           <span
@@ -297,7 +297,7 @@ function WordButton({
             value={insertValue}
             onChange={(e) => setInsertValue(e.target.value)}
             placeholder="Enter insertion"
-            className="absolute -top-[30%] left-0 -translate-x-1/2 border border-black/10 text-sm focus:outline-0 bg-white px-4 py-3 rounded-2xl -translate-y-full"
+            className="absolute -top-[30%] left-0 max-w-37.5 -translate-x-1/2 border border-black/10 text-sm focus:outline-0 bg-white px-4 py-3 rounded-2xl -translate-y-full"
           />
         )}
         <span
