@@ -1,7 +1,8 @@
 import { createPortal } from 'react-dom'
 import { cn } from '#/lib/utils'
+import { TEXT_CURSOR } from '#/lib/cursors'
 import { useEffect, useRef, useState } from 'react'
-import { Back, Edit2, Trash } from 'iconsax-reactjs'
+import { Arrow, ArrowDown3, Back, Edit2, Trash } from 'iconsax-reactjs'
 
 type Token =
   | { type: 'word'; text: string; id: number }
@@ -96,7 +97,7 @@ function WordButton({
   }, [editing])
 
   return (
-    <div className={cn('flex')}>
+    <div className={cn('flex relative')}>
       {editing &&
         createPortal(
           <div
@@ -163,6 +164,16 @@ function WordButton({
         >
           {replacementSaved ? replacementSaved : word}
         </span>
+      </button>
+      <button
+        style={{
+          cursor: `${TEXT_CURSOR}, auto`,
+        }}
+        className="absolute right-0 translate-x-full w-4 h-full"
+      >
+        {/* <span className="absolute top-1/3 -translate-y-full left-1/2 -translate-x-1/2 opacity-0 hover:opacity-100">
+          <ArrowDown3 variant="Bold" size={20} />
+        </span> */}
       </button>
     </div>
   )
