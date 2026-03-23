@@ -32,6 +32,19 @@ export function ASRTextEditor() {
   const sampleText = `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.`
   const [tokens, setTokens] = useState<Token[]>(() => tokenize(sampleText))
 
+  const firstWordIndices = new Set<number>()
+  firstWordIndices.add(0) // actual first word
+
+  tokens.forEach((token, index) => {
+    if (token.type === 'punctuation' && token.text === '.') {
+      // find the next word token after this fullstop
+      const nextWordIndex = tokens.findIndex(
+        (t, i) => i > index && t.type === 'word',
+      )
+      if (nextWordIndex !== -1) firstWordIndices.add(nextWordIndex)
+    }
+  })
+
   const deleteWord = (index: number) => {
     setTokens((prev) => prev.filter((_, i) => i !== index))
   }
@@ -64,7 +77,7 @@ export function ASRTextEditor() {
 
         return (
           <WordButton
-            firstWord={index === 0}
+            firstWord={firstWordIndices.has(index)}
             original={token.original}
             onInsert={(newWord, position) =>
               handleInsert(index, newWord, position)
@@ -187,7 +200,7 @@ function WordButton({
               value={insertValue}
               onChange={(e) => setInsertValue(e.target.value)}
               placeholder="Enter insertion"
-              className="absolute -top-[30%] left-0  border border-black/10 text-sm focus:outline-0 bg-white px-4 py-3 rounded-2xl -translate-y-full"
+              className="absolute -top-[30%] left-0 pr-0 w-fit  border border-black/10 text-sm focus:outline-0 bg-white px-4 py-3 rounded-2xl -translate-y-full"
             />
           )}
           <span
