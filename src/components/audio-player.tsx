@@ -1,9 +1,17 @@
+import { cn } from '#/lib/utils'
 import { Pause, Play } from 'iconsax-reactjs'
 import { useState, useRef, useEffect } from 'react'
 
-export default function AudioPlayer({ src }: { src: string }) {
+export default function AudioPlayer({
+  src,
+  onFirstListen,
+}: {
+  src: string
+  onFirstListen: () => void
+}) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const [isPlaying, setIsPlaying] = useState<boolean>(false)
+  const [listened, setListened] = useState<boolean>(false)
   const [currentTime, setCurrentTime] = useState<number>(0)
   const [duration, setDuration] = useState<number>(0)
 
@@ -37,11 +45,6 @@ export default function AudioPlayer({ src }: { src: string }) {
     setIsPlaying(!isPlaying)
   }
 
-  // const handleTimeUpdate = () => {
-  //   if (!audioRef.current) return
-  //   setCurrentTime(audioRef.current.currentTime)
-  // }
-
   //get audio duration after metadata is loaded
   useEffect(() => {
     const audio = audioRef.current
@@ -54,6 +57,8 @@ export default function AudioPlayer({ src }: { src: string }) {
     const handleEnded = () => {
       setIsPlaying(false)
       stopTracking()
+      setListened(true)
+      onFirstListen()
     }
 
     // if metadata already loaded grab duration immediately
@@ -81,7 +86,14 @@ export default function AudioPlayer({ src }: { src: string }) {
     <div className="flex items-center gap-4">
       <audio ref={audioRef} src={src} />
 
-      <button className="cursor-pointer text-black/70" onClick={togglePlay}>
+      <button
+        className={cn(
+          'cursor-pointer',
+          { 'text-[#800080]': !listened },
+          { 'text-black/70': listened },
+        )}
+        onClick={togglePlay}
+      >
         {isPlaying ? <Pause variant="Bold" /> : <Play variant="Bold" />}
       </button>
 

@@ -10,6 +10,7 @@ type Token =
       text: string
       id: number
       original: boolean
+      marked: boolean
       replacement?: string
     }
   | {
@@ -17,6 +18,7 @@ type Token =
       text: string
       id: number
       original: boolean
+      marked: boolean
       replacement?: string
     }
 
@@ -25,23 +27,41 @@ function tokenize(fullText: string): Token[] {
   return fullText.split(' ').flatMap((word) => {
     const match = word.match(/^(.*?)([.,!?;:]?)$/)
     if (!match)
-      return [{ type: 'word', text: word, id: counter++, original: true }]
+      return [
+        {
+          type: 'word',
+          text: word,
+          id: counter++,
+          original: true,
+          marked: false,
+        },
+      ]
     const [, text, punctuation] = match
     const tokens: Token[] = []
-    if (text) tokens.push({ type: 'word', text, id: counter++, original: true })
+    if (text)
+      tokens.push({
+        type: 'word',
+        text,
+        id: counter++,
+        original: true,
+        marked: false,
+      })
     if (punctuation)
       tokens.push({
         type: 'punctuation',
         text: punctuation,
         id: counter++,
         original: true,
+        marked: false,
       })
     return tokens
   })
 }
 
 const serializeTokens = (tokens: Token[]) =>
-  tokens.map((t) => t.replacement ?? t.text).join(' ')
+  tokens
+    .map((t) => `${t.replacement ?? t.text}${t.marked ? '✓' : ''}`)
+    .join(' ')
 
 export function ASRTextEditor({
   fullText,
@@ -90,6 +110,7 @@ export function ASRTextEditor({
       text: newWord,
       id: Date.now(),
       original: false,
+      marked: false,
     }
     const insertIndex = position === 'left' ? index : index + 1
     setTokens((prev) => [
@@ -114,6 +135,14 @@ export function ASRTextEditor({
     })
   }
 
+  const handleToggleMark = (id: number) => {
+    setTokens((prev) => {
+      return prev.map((token) =>
+        token.id === id ? { ...token, marked: !token.marked } : token,
+      )
+    })
+  }
+
   return (
     <div className="w-full border border-black/10 bg-gray-100/10 p-4 rounded-2xl flex flex-wrap gap-4 text-base text-black/70 font-medium">
       {tokens.map((token, index) => {
@@ -126,6 +155,8 @@ export function ASRTextEditor({
             firstWord={firstWordIndices.has(index)}
             id={token.id}
             original={token.original}
+            marked={token.marked}
+            onToggleMark={handleToggleMark}
             onReset={handleReset}
             onInsert={(newWord, position) =>
               handleInsert(index, newWord, position)
@@ -145,9 +176,11 @@ type wordButtonProps = {
   firstWord?: boolean
   word: string
   id: number
+  marked: boolean
   onEditSave: (id: number, replacement: string) => void
   onReset: (id: number) => void
   onDelete: () => void
+  onToggleMark: (id: number) => void
   onInsert: (newWord: string, position?: 'left' | 'right') => void
 }
 function WordButton({
@@ -155,18 +188,19 @@ function WordButton({
   firstWord = false,
   word,
   id,
+  marked,
   onEditSave,
   onReset,
   onDelete,
+  onToggleMark,
   onInsert,
 }: wordButtonProps) {
-  const [marked, setMarked] = useState(false)
   const [editing, setEditing] = useState(false)
   const [insertingPosition, setInsertingPosition] = useState<
     'left' | 'right' | null
   >(null)
   const [insertValue, setInsertValue] = useState('')
-  const [replacementInput, setReplacementInput] = useState('')
+  const [replacementInput, setReplacementInput] = useState(word)
   const [replacementSaved, setReplacementSaved] = useState('')
   const isEdited = replacementSaved !== ''
   const inserting = insertingPosition !== null
@@ -175,7 +209,7 @@ function WordButton({
     if (!original) return
     if (isEdited) return
     setEditing(false)
-    setMarked(!marked)
+    onToggleMark(id)
   }
 
   const handleDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
@@ -274,8 +308,8 @@ function WordButton({
         onClick={toggleMark}
         className={cn(
           'group relative bg-white cursor-pointer h-9 shadow-sm border border-black/10 rounded-xl transition',
-          { ' scale-75 mx-2': marked },
-          { ' scale-75 mx-2': !original },
+          { ' scale-90 mx-2': marked },
+          { ' scale-90 mx-2': !original },
           { 'z-20 bg-white': editing },
         )}
       >
@@ -299,33 +333,33 @@ function WordButton({
         {(marked || !original) && !editing && (
           <button
             onClick={handleEdit}
-            className="absolute -top-[50%] -left-6.25 hover:scale-110 cursor-pointer transition bg-white size-8 flex items-center justify-center border border-black/10 rounded-full opacity-0 group-hover:opacity-100"
+            className="absolute -top-[40%] text-black/50 hover:text-black/80 -left-2.5 hover:scale-125 cursor-pointer transition flex items-center justify-center opacity-0 group-hover:opacity-100"
           >
-            <Edit2 size={15} />
+            <Edit2 size={20} variant="Bold" />
           </button>
         )}
         {(marked || !original) && !editing && !isEdited && (
           <button
             onClick={handleDelete}
-            className="absolute -top-[50%] text-red-500 -right-6.25 hover:scale-110 cursor-pointer transition bg-white size-8 flex items-center justify-center border border-black/10 rounded-full opacity-0 group-hover:opacity-100"
+            className="absolute -top-[40%] text-red-500/50 hover:text-red-500 -right-2.5 hover:scale-125 cursor-pointer transition flex items-center justify-center opacity-0 group-hover:opacity-100"
           >
-            <Trash size={15} />
+            <Trash size={20} variant="Bold" />
           </button>
         )}
         {(marked || !original) && !editing && isEdited && (
           <button
             onClick={handleReset}
-            className="absolute -top-[50%] text-red-500 -right-6.25 hover:scale-110 cursor-pointer transition bg-white size-8 flex items-center justify-center border border-black/10 rounded-full opacity-0 group-hover:opacity-100"
+            className="absolute -top-[40%] text-red-500/50 hover:text-red-500 -right-2.25 hover:scale-125 cursor-pointer transition flex items-center justify-center opacity-0 group-hover:opacity-100"
           >
-            <Back size={15} />
+            <Back size={20} variant="Bold" />
           </button>
         )}
         <span
           className={cn(
             'h-full w-full hover:bg-gray-200/5 rounded-xl px-3 py-1.5 transition',
-            { 'bg-red-500/10 hover:bg-red-500/10': marked },
-            { 'bg-green-500/20 hover:bg-green-500/20': !original },
-            { 'bg-yellow-500/10 hover:bg-yellow-500/10': isEdited },
+            { 'bg-[#ff4d6d] hover:bg-[#ff4d6d] text-white': marked },
+            { 'bg-[#a5be00] hover:bg-[#a5be00] text-white': !original },
+            { 'bg-[#FF9500] hover:bg-[#FF9500] text-white': isEdited },
           )}
         >
           {replacementSaved ? replacementSaved : word}
