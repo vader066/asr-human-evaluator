@@ -69,7 +69,7 @@ export function ASRTextEditor() {
   }
 
   return (
-    <div className="w-full border border-black/10 bg-gray-100 p-4 rounded-2xl flex flex-wrap gap-4 text-base text-primary-foreground font-medium">
+    <div className="w-full border border-black/10 bg-gray-100/10 p-4 rounded-2xl flex flex-wrap gap-4 text-base text-black/70 font-medium">
       {tokens.map((token, index) => {
         if (token.type === 'punctuation') {
           return <PunctuationButton key={token.id} punctuation={token.text} />
@@ -216,7 +216,7 @@ function WordButton({
       <button
         onClick={toggleMark}
         className={cn(
-          'group relative bg-primary cursor-pointer shadow-sm rounded-xl transition',
+          'group relative bg-white cursor-pointer h-9 shadow-sm border border-black/10 rounded-xl transition',
           { ' scale-75 mx-2': marked },
           { ' scale-75 mx-2': !original },
           { 'z-20 bg-white': editing },
@@ -242,7 +242,7 @@ function WordButton({
         {(marked || !original) && !editing && (
           <button
             onClick={handleEdit}
-            className="absolute -top-[50%] -left-6.25 hover:scale-110 cursor-pointer transition bg-primary size-8 flex items-center justify-center border border-black/10 rounded-full opacity-0 group-hover:opacity-100"
+            className="absolute -top-[50%] -left-6.25 hover:scale-110 cursor-pointer transition bg-white size-8 flex items-center justify-center border border-black/10 rounded-full opacity-0 group-hover:opacity-100"
           >
             <Edit2 size={15} />
           </button>
@@ -250,7 +250,7 @@ function WordButton({
         {(marked || !original) && !editing && !isEdited && (
           <button
             onClick={handleDelete}
-            className="absolute -top-[50%] text-red-500 -right-6.25 hover:scale-110 cursor-pointer transition bg-primary size-8 flex items-center justify-center border border-black/10 rounded-full opacity-0 group-hover:opacity-100"
+            className="absolute -top-[50%] text-red-500 -right-6.25 hover:scale-110 cursor-pointer transition bg-white size-8 flex items-center justify-center border border-black/10 rounded-full opacity-0 group-hover:opacity-100"
           >
             <Trash size={15} />
           </button>
@@ -258,7 +258,7 @@ function WordButton({
         {(marked || !original) && !editing && isEdited && (
           <button
             onClick={handleReset}
-            className="absolute -top-[50%] text-red-500 -right-6.25 hover:scale-110 cursor-pointer transition bg-primary size-8 flex items-center justify-center border border-black/10 rounded-full opacity-0 group-hover:opacity-100"
+            className="absolute -top-[50%] text-red-500 -right-6.25 hover:scale-110 cursor-pointer transition bg-white size-8 flex items-center justify-center border border-black/10 rounded-full opacity-0 group-hover:opacity-100"
           >
             <Back size={15} />
           </button>

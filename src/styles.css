@@ -181,3 +181,25 @@ body {
     color: var(--foreground);
   }
 }
+
+#slider {
+  -webkit-appearance: none;
+  width: 224px;
+  height: 20px;
+  border-radius: 3px;
+  outline: none;
+  /* background-color: rgba(128, 0, 128, 0.14); */
+  cursor: pointer;
+  z-index: 2;
+}
+
+#slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 6px;
+  height: 25px;
+  border-radius: 3px;
+  cursor: pointer;
+  z-index: 3;
+  position: relative;
+  background-color: rgba(128, 0, 128);
+}
