@@ -1,6 +1,6 @@
 import { cn } from '#/lib/utils'
 import type { PreRecording } from '#/services/pre-recorded'
-import { ArrowDown2, PathTool } from 'iconsax-reactjs'
+import { ArrowDown2, Refresh2, VolumeMute } from 'iconsax-reactjs'
 import { useState } from 'react'
 import { ASRTextEditor } from './asr-text-editor'
 import AudioPlayer from './audio-player'
@@ -32,23 +32,41 @@ function ListItem({
 }) {
   const [showDropdown, setShowDropdown] = useState(false)
   const [isModified, setIsModified] = useState(false)
+  const [listened, setListened] = useState(false)
   const fileName = preRecording.audioSrc.split('/').pop()
+  const [resetKey, setResetKey] = useState<number>(0)
   return (
     <div className="w-full flex flex-col">
       <div
         role="button"
         onClick={() => setShowDropdown(!showDropdown)}
         className={cn(
-          'flex items-center cursor-pointer hover:bg-purple-500/5 hover:border-purple-500/10 gap-3 py-4 px-3 border border-b-0 w-full border-black/10',
+          'flex items-center cursor-pointer hover:bg-purple-500/5 hover:border-purple-500/10 gap-5 py-4 px-3 border border-b-0 w-full border-black/10',
           { 'border-b': showDropdown || lastItem },
           { 'rounded-b-2xl': lastItem && !showDropdown },
           { 'rounded-t-2xl': index === 1 },
         )}
       >
         <span>{fileName!}</span>
-        <button className="p-1 flex items-center gap-3 cursor-pointer  ml-auto">
+        <VolumeMute
+          variant="Bold"
+          size={20}
+          className={cn(
+            { 'text-black/10': listened },
+            { 'text-green-500': !listened },
+          )}
+        />
+        <div className="h-8 flex items-center gap-3 cursor-pointer  ml-auto">
           {isModified && (
-            <PathTool variant="Broken" size={20} className="text-[#FF9500]" />
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                setResetKey((k) => k + 1)
+              }}
+              className="p-1 flex items-center justify-center rounded-lg hover:bg-black/5 cursor-pointer"
+            >
+              <Refresh2 variant="Broken" size={20} className="text-[#FF9500]" />
+            </button>
           )}
           <ArrowDown2
             variant="Broken"
@@ -57,15 +75,19 @@ function ListItem({
               showDropdown && 'rotate-180',
             )}
           />
-        </button>
+        </div>
       </div>
       <div
         className={cn('w-full flex overflow-hidden flex-col gap-4 h-0', {
-          'h-fit p-2 py-3': showDropdown,
+          'h-fit p-2 pt-8 pb-12': showDropdown,
         })}
       >
-        <AudioPlayer src={preRecording.audioSrc} />
+        <AudioPlayer
+          onFirstListen={() => setListened(true)}
+          src={preRecording.audioSrc}
+        />
         <ASRTextEditor
+          key={resetKey}
           fullText={preRecording.output}
           onIsModifiedChange={setIsModified}
         />
