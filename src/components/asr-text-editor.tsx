@@ -43,7 +43,13 @@ function tokenize(fullText: string): Token[] {
 const serializeTokens = (tokens: Token[]) =>
   tokens.map((t) => t.replacement ?? t.text).join(' ')
 
-export function ASRTextEditor({ fullText }: { fullText: string }) {
+export function ASRTextEditor({
+  fullText,
+  onIsModifiedChange,
+}: {
+  fullText: string
+  onIsModifiedChange?: (isModified: boolean) => void
+}) {
   const originalTokensRef = useRef<Token[]>(tokenize(fullText))
   const [tokens, setTokens] = useState<Token[]>(originalTokensRef.current)
 
@@ -65,6 +71,10 @@ export function ASRTextEditor({ fullText }: { fullText: string }) {
       serializeTokens(tokens) !== serializeTokens(originalTokensRef.current)
     )
   }, [tokens])
+
+  useEffect(() => {
+    onIsModifiedChange?.(isModified)
+  }, [isModified, onIsModifiedChange])
 
   const deleteWord = (index: number) => {
     setTokens((prev) => prev.filter((_, i) => i !== index))
