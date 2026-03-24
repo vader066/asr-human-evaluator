@@ -28,9 +28,8 @@ function tokenize(fullText: string): Token[] {
   })
 }
 
-export function ASRTextEditor() {
-  const sampleText = `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.`
-  const [tokens, setTokens] = useState<Token[]>(() => tokenize(sampleText))
+export function ASRTextEditor({ fullText }: { fullText: string }) {
+  const [tokens, setTokens] = useState<Token[]>(() => tokenize(fullText))
 
   const firstWordIndices = new Set<number>()
   firstWordIndices.add(0) // actual first word
