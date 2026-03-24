@@ -1,5 +1,4 @@
 import Papa from 'papaparse'
-import csvFile from '../assets/metadata.csv'
 
 type AudioOutput = {
   file: string
@@ -25,7 +24,7 @@ function mapPreRecordingOutput(data: AudioOutput[]): PreRecording[] {
 export const preRecordingService = {
   getPreRecordings(): Promise<PreRecording[]> {
     return new Promise((resolve, reject) => {
-      Papa.parse<AudioOutput>(csvFile, {
+      Papa.parse<AudioOutput>('/metadata.csv', {
         download: true,
         header: true,
         skipEmptyLines: true,
