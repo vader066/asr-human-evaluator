@@ -1,12 +1,24 @@
 import { createPortal } from 'react-dom'
 import { cn } from '#/lib/utils'
 import { TEXT_CURSOR } from '#/lib/cursors'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown2, Back, Edit2, Trash } from 'iconsax-reactjs'
 
 type Token =
-  | { type: 'word'; text: string; id: number; original: boolean }
-  | { type: 'punctuation'; text: string; id: number; original: boolean }
+  | {
+      type: 'word'
+      text: string
+      id: number
+      original: boolean
+      replacement?: string
+    }
+  | {
+      type: 'punctuation'
+      text: string
+      id: number
+      original: boolean
+      replacement?: string
+    }
 
 function tokenize(fullText: string): Token[] {
   let counter = 0
@@ -28,8 +40,12 @@ function tokenize(fullText: string): Token[] {
   })
 }
 
+const serializeTokens = (tokens: Token[]) =>
+  tokens.map((t) => t.replacement ?? t.text).join(' ')
+
 export function ASRTextEditor({ fullText }: { fullText: string }) {
-  const [tokens, setTokens] = useState<Token[]>(() => tokenize(fullText))
+  const originalTokensRef = useRef<Token[]>(tokenize(fullText))
+  const [tokens, setTokens] = useState<Token[]>(originalTokensRef.current)
 
   const firstWordIndices = new Set<number>()
   firstWordIndices.add(0) // actual first word
@@ -43,6 +59,12 @@ export function ASRTextEditor({ fullText }: { fullText: string }) {
       if (nextWordIndex !== -1) firstWordIndices.add(nextWordIndex)
     }
   })
+
+  const isModified = useMemo(() => {
+    return (
+      serializeTokens(tokens) !== serializeTokens(originalTokensRef.current)
+    )
+  }, [tokens])
 
   const deleteWord = (index: number) => {
     setTokens((prev) => prev.filter((_, i) => i !== index))
@@ -67,6 +89,21 @@ export function ASRTextEditor({ fullText }: { fullText: string }) {
     ])
   }
 
+  const handleEditSave = (id: number, replacement: string) => {
+    setTokens((prev) => {
+      return prev.map((token) =>
+        token.id === id ? { ...token, replacement } : token,
+      )
+    })
+  }
+  const handleReset = (id: number) => {
+    setTokens((prev) => {
+      return prev.map((token) =>
+        token.id === id ? { ...token, replacement: undefined } : token,
+      )
+    })
+  }
+
   return (
     <div className="w-full border border-black/10 bg-gray-100/10 p-4 rounded-2xl flex flex-wrap gap-4 text-base text-black/70 font-medium">
       {tokens.map((token, index) => {
@@ -77,10 +114,13 @@ export function ASRTextEditor({ fullText }: { fullText: string }) {
         return (
           <WordButton
             firstWord={firstWordIndices.has(index)}
+            id={token.id}
             original={token.original}
+            onReset={handleReset}
             onInsert={(newWord, position) =>
               handleInsert(index, newWord, position)
             }
+            onEditSave={handleEditSave}
             onDelete={() => deleteWord(index)}
             key={token.id}
             word={token.text}
@@ -94,6 +134,9 @@ type wordButtonProps = {
   original: boolean
   firstWord?: boolean
   word: string
+  id: number
+  onEditSave: (id: number, replacement: string) => void
+  onReset: (id: number) => void
   onDelete: () => void
   onInsert: (newWord: string, position?: 'left' | 'right') => void
 }
@@ -101,6 +144,9 @@ function WordButton({
   original,
   firstWord = false,
   word,
+  id,
+  onEditSave,
+  onReset,
   onDelete,
   onInsert,
 }: wordButtonProps) {
@@ -134,10 +180,12 @@ function WordButton({
 
   const handleSave = () => {
     setEditing(false)
+    onEditSave(id, replacementInput)
     setReplacementSaved(replacementInput)
   }
 
   const handleReset = () => {
+    onReset(id)
     setReplacementInput('')
     setReplacementSaved('')
   }
