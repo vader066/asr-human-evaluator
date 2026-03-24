@@ -1,6 +1,6 @@
 import { cn } from '#/lib/utils'
 import type { PreRecording } from '#/services/pre-recorded'
-import { ArrowDown2 } from 'iconsax-reactjs'
+import { ArrowDown2, PathTool } from 'iconsax-reactjs'
 import { useState } from 'react'
 import { ASRTextEditor } from './asr-text-editor'
 import AudioPlayer from './audio-player'
@@ -31,6 +31,7 @@ function ListItem({
   index: number
 }) {
   const [showDropdown, setShowDropdown] = useState(false)
+  const [isModified, setIsModified] = useState(false)
   const fileName = preRecording.audioSrc.split('/').pop()
   return (
     <div className="w-full flex flex-col">
@@ -45,7 +46,10 @@ function ListItem({
         )}
       >
         <span>{fileName!}</span>
-        <button className="p-1 cursor-pointer ml-auto">
+        <button className="p-1 flex items-center gap-3 cursor-pointer  ml-auto">
+          {isModified && (
+            <PathTool variant="Broken" size={20} className="text-[#FF9500]" />
+          )}
           <ArrowDown2
             variant="Broken"
             className={cn(
@@ -61,7 +65,10 @@ function ListItem({
         })}
       >
         <AudioPlayer src={preRecording.audioSrc} />
-        <ASRTextEditor fullText={preRecording.output} />
+        <ASRTextEditor
+          fullText={preRecording.output}
+          onIsModifiedChange={setIsModified}
+        />
       </div>
     </div>
   )
