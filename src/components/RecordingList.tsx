@@ -78,9 +78,12 @@ function ListItem({
         </div>
       </div>
       <div
-        className={cn('w-full flex overflow-hidden flex-col gap-4 h-0', {
-          'h-fit p-2 pt-8 pb-12': showDropdown,
-        })}
+        className={cn(
+          'w-full flex overflow-hidden flex-col gap-4 border-black/10 h-0',
+          {
+            'h-fit p-2 pt-8 pb-12': showDropdown,
+          },
+        )}
       >
         <AudioPlayer
           onFirstListen={() => setListened(true)}

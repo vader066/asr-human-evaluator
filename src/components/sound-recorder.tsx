@@ -1,0 +1,98 @@
+import { useReactMediaRecorder } from 'react-media-recorder'
+import AudioPlayer, { formatTime } from './audio-player'
+import { Microphone, Send, Stop, Trash } from 'iconsax-reactjs'
+import { useRef, useState } from 'react'
+
+export function AudioRecorder({
+  onSend,
+  disableDelete,
+  disableSend,
+}: {
+  disableDelete: boolean
+  disableSend: boolean
+  onSend: (blobUrl: string) => void
+}) {
+  const { status, startRecording, stopRecording, mediaBlobUrl, clearBlobUrl } =
+    useReactMediaRecorder({
+      audio: true,
+      video: false,
+      blobPropertyBag: { type: 'audio/wav' },
+    })
+
+  const [seconds, setSeconds] = useState(0)
+  const timerRef = useRef<NodeJS.Timeout>(undefined)
+  const start = () => {
+    setSeconds(0)
+    startRecording()
+    timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000)
+  }
+
+  const stop = () => {
+    stopRecording()
+    clearInterval(timerRef.current)
+  }
+  const handleSubmit = () => {
+    if (!mediaBlobUrl) return
+    onSend(mediaBlobUrl)
+  }
+
+  const isIdle = status === 'acquiring_media' || status === 'idle'
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-4">
+        {!disableDelete && (
+          <div className="size-8 flex items-center">
+            {isIdle && (
+              <button
+                disabled={status === 'acquiring_media'}
+                className="cursor-pointer text-[#800080]"
+                onClick={start}
+              >
+                <Microphone variant="Bold" size={25} />
+              </button>
+            )}
+            {status === 'stopped' && mediaBlobUrl && (
+              <Trash
+                role="button"
+                onClick={() => {
+                  clearBlobUrl()
+                }}
+                variant="Bulk"
+                size={20}
+                className="text-red-500 cursor-pointer hover:scale-110"
+              />
+            )}
+            {status === 'recording' && (
+              <button className="cursor-pointer text-[#800080]" onClick={stop}>
+                <Stop variant="Bold" size={25} />
+              </button>
+            )}
+          </div>
+        )}
+        <div className="flex items-center">
+          {mediaBlobUrl && (
+            <div className="flex items-center gap-4">
+              <AudioPlayer src={mediaBlobUrl} onFirstListen={() => {}} />
+            </div>
+          )}
+          {status === 'recording' && (
+            <div className="flex items-center text-red-500 gap-4">
+              {formatTime(seconds)}
+            </div>
+          )}
+        </div>
+        {mediaBlobUrl && !disableSend && (
+          <div className="flex items-center ml-5 transition-all">
+            <Send
+              role="button"
+              onClick={handleSubmit}
+              variant="Bold"
+              className="text-green-600 cursor-pointer hover:scale-110"
+              size={28}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
