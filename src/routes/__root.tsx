@@ -13,6 +13,7 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
+import { Navbar } from '#/components/Navbar'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -53,7 +54,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body className="font-sans antialiased wrap-anywhere">
         <TanStackQueryProvider>
-          {children}
+          <div className="relative flex w-full flex-col text-[#230c33]">
+            <Navbar />
+            {children}
+          </div>
           <TanStackDevtools
             config={{
               position: 'bottom-right',

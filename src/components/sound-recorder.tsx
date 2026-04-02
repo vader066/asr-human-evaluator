@@ -12,19 +12,43 @@ export function AudioRecorder({
   disableSend: boolean
   onSend: (blobUrl: string) => void
 }) {
-  const { status, startRecording, stopRecording, mediaBlobUrl, clearBlobUrl } =
-    useReactMediaRecorder({
-      audio: true,
-      video: false,
-      blobPropertyBag: { type: 'audio/wav' },
-    })
+  const {
+    status,
+    startRecording,
+    stopRecording,
+    mediaBlobUrl,
+    clearBlobUrl,
+    error,
+  } = useReactMediaRecorder({
+    audio: true,
+    video: false,
+    blobPropertyBag: { type: 'audio/wav' },
+  })
+
+  let errMsg = ''
+  if (error) {
+    if (error.includes('permission_denied')) {
+      errMsg =
+        'Microphone access is blocked. Please allow microphone access in your browser settings and refresh the page.'
+    } else {
+      errMsg = `Error: ${error}`
+    }
+  }
 
   const [seconds, setSeconds] = useState(0)
   const timerRef = useRef<NodeJS.Timeout>(undefined)
   const start = () => {
-    setSeconds(0)
-    startRecording()
-    timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000)
+    try {
+      setSeconds(0)
+      startRecording()
+      timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000)
+    } catch (err: any) {
+      if (err.name === 'NotAllowedError') {
+        alert(
+          'Microphone is blocked. Go to your browser settings and allow microphone access for this site, then refresh.',
+        )
+      }
+    }
   }
 
   const stop = () => {
@@ -39,6 +63,7 @@ export function AudioRecorder({
   const isIdle = status === 'acquiring_media' || status === 'idle'
   return (
     <div className="flex flex-col gap-5">
+      {errMsg && <div className="text-red-500">Error: {errMsg}</div>}
       <div className="flex items-center gap-4">
         {!disableDelete && (
           <div className="size-8 flex items-center">
