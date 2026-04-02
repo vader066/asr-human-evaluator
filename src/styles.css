@@ -119,6 +119,8 @@
 
 @theme inline {
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-uber: 'uber', sans-serif;
+  --font-salmont: 'salmont', sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -202,4 +204,18 @@ body {
   z-index: 3;
   position: relative;
   background-color: rgba(128, 0, 128);
+}
+
+@font-face {
+  font-family: 'uber';
+  src: url('/fonts/UberMoveBold.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'salmont';
+  src: url('/fonts/salmont.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
 }
