@@ -45,6 +45,10 @@ function ListItem({
           { 'border-b': showDropdown || lastItem },
           { 'rounded-b-2xl': lastItem && !showDropdown },
           { 'rounded-t-2xl': index === 1 },
+          {
+            'bg-purple-500/5 border-purple-500/50 hover:border-purple-500/50':
+              showDropdown,
+          },
         )}
       >
         <span>{fileName!}</span>
@@ -79,9 +83,10 @@ function ListItem({
       </div>
       <div
         className={cn(
-          'w-full flex overflow-hidden flex-col gap-4 border-black/10 h-0',
+          'w-full flex overflow-hidden flex-col gap-4 border-purple-500/50 h-0',
           {
-            'h-fit p-2 pt-8 pb-12': showDropdown,
+            'h-fit p-2 md:px-5 px-2 pt-8 pb-0 border border-t-0 rounded-b-2xl mb-5':
+              showDropdown,
           },
         )}
       >
@@ -94,6 +99,8 @@ function ListItem({
           fullText={preRecording.output}
           onIsModifiedChange={setIsModified}
         />
+
+        <div className="h-9 mt-8 border-t bg-purple-500/5 border-purple-500/50 w-auto md:-mx-5 -mx-2"></div>
       </div>
     </div>
   )
