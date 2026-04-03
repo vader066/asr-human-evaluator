@@ -5,9 +5,10 @@ import handler from './dist/server/server.js'
 
 const app = new Hono()
 
-app.use('/assets/*', serveStatic({ root: './dist/client' }))
-app.use('/favicon.ico', serveStatic({ root: './dist/client' }))
-app.use('/voice-data/*', serveStatic({ root: './dist/client' }))
+// Serve everything in dist/client as static files
+app.use('/*', serveStatic({ root: './dist/client' }))
+
+// Let TanStack Start handle everything else
 app.all('*', (c) => handler.fetch(c.req.raw))
 
 serve({ fetch: app.fetch, port: Number(process.env.PORT) || 3000 })
