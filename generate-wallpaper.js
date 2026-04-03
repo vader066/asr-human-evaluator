@@ -110,6 +110,20 @@ function convertCSSClassesToInline(content) {
 // Replace all color values with currentColor (preserves fill="none")
 function replaceColorsWithCurrentColor(content) {
   let result = content
+
+  // Ensure stroked elements without explicit fill keep fill="none"
+  // Look for path/circle/etc with stroke but no fill, and insert fill="none"
+  result = result.replace(
+    /(<(?:path|circle|rect|ellipse|polygon|polyline)\b[^>]*?stroke[^>]*?)(\s*\/?>)/g,
+    (match, element, closing) => {
+      // Only add fill="none" if not already present
+      if (!element.includes('fill=')) {
+        return element + ' fill="none"' + closing
+      }
+      return match
+    },
+  )
+
   result = result.replace(/fill="#[0-9A-Fa-f]{3,8}"/gi, 'fill="currentColor"')
   result = result.replace(
     /stroke="#[0-9A-Fa-f]{3,8}"/gi,

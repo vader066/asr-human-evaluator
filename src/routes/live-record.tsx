@@ -1,5 +1,4 @@
 import { ASRTextEditor } from '#/components/asr-text-editor'
-import { CalendarIcon } from '#/components/calendar-icon'
 import { AudioRecorder } from '#/components/sound-recorder'
 import { InfinitySpinner } from '#/components/spinner'
 import { WithWallpaper } from '#/components/WallpaperBackground'
@@ -58,7 +57,6 @@ function RouteComponent() {
           immediately assess recognition accuracy.
         </p>
       </WithWallpaper>
-      <CalendarIcon />
       <AudioRecorder
         key={recorderResetKey}
         disableDelete={!!fullText}
