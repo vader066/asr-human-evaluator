@@ -10,21 +10,17 @@ RUN npm run build
 # ── Stage 2: Run ────────────────────────────────────────────
 FROM node:20-alpine
 
-# HF Spaces requires UID 1000
-RUN adduser -D -u 1000 hfuser
-
 WORKDIR /app
 
-# Copy only what's needed to run
-COPY --from=builder --chown=hfuser:hfuser /app/.output ./.output
-COPY --from=builder --chown=hfuser:hfuser /app/package.json ./package.json
-
-USER hfuser
+COPY --from=builder /app/.output ./.output
+COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 7860
 
-# Tell Nitro to listen on port 7860
 ENV PORT=7860
 ENV HOST=0.0.0.0
+
+# node:20-alpine already has a 'node' user with UID 1000
+USER node
 
 CMD ["node", ".output/server/index.mjs"]
