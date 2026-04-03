@@ -1,28 +1,15 @@
 import { createPortal } from 'react-dom'
 import { cn } from '#/lib/utils'
 import { TEXT_CURSOR } from '#/lib/cursors'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  forwardRef,
+  useImperativeHandle,
+} from 'react'
 import { ArrowDown2, Back, Edit2, Trash } from 'iconsax-reactjs'
-
-type Token =
-  | {
-      type: 'word'
-      text: string
-      id: number
-      original: boolean
-      marked: boolean
-      replacement?: string
-      deleted: boolean
-    }
-  | {
-      type: 'punctuation'
-      text: string
-      id: number
-      original: boolean
-      marked: boolean
-      replacement?: string
-      deleted: boolean
-    }
 
 function tokenize(fullText: string): Token[] {
   let counter = 0
@@ -68,13 +55,13 @@ const serializeTokens = (tokens: Token[]) =>
     .map((t) => `${t.replacement ?? t.text}${t.marked ? '✓' : ''}`)
     .join(' ')
 
-export function ASRTextEditor({
-  fullText,
-  onIsModifiedChange,
-}: {
-  fullText: string
-  onIsModifiedChange?: (isModified: boolean) => void
-}) {
+export const ASRTextEditor = forwardRef<
+  { getTokens: () => Token[] },
+  {
+    fullText: string
+    onIsModifiedChange?: (isModified: boolean) => void
+  }
+>(function ASRTextEditor({ fullText, onIsModifiedChange }, ref) {
   const originalTokensRef = useRef<Token[]>(tokenize(fullText))
   const [tokens, setTokens] = useState<Token[]>(originalTokensRef.current)
 
@@ -105,6 +92,10 @@ export function ASRTextEditor({
   useEffect(() => {
     onIsModifiedChange?.(isModified)
   }, [isModified, onIsModifiedChange])
+
+  useImperativeHandle(ref, () => ({
+    getTokens: () => tokens,
+  }))
 
   const deleteWord = (index: number) => {
     // should not remove the token, just set deleted: true, and skip it in rendering
@@ -194,7 +185,8 @@ export function ASRTextEditor({
       })}
     </div>
   )
-}
+})
+
 type wordButtonProps = {
   original: boolean
   firstWord?: boolean

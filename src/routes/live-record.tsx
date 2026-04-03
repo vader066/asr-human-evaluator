@@ -4,9 +4,10 @@ import { InfinitySpinner } from '#/components/spinner'
 import { WithWallpaper } from '#/components/WallpaperBackground'
 import { cn } from '#/lib/utils'
 import { transcribeAudio } from '#/services/live-recording'
+import { tokensToASRResult } from '#/services/asr'
 import { createFileRoute } from '@tanstack/react-router'
 import { Refresh2 } from 'iconsax-reactjs'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { toast } from 'sonner'
 
 export const Route = createFileRoute('/live-record')({
@@ -19,6 +20,7 @@ function RouteComponent() {
   const [isModified, setIsModified] = useState(false)
   const [resetKey, setResetKey] = useState<number>(0)
   const [recorderResetKey, setRecorderResetKey] = useState<number>(0)
+  const editorRef = useRef<{ getTokens: () => any[] } | null>(null)
 
   const handleSend = async (blobUrl: string) => {
     try {
@@ -35,8 +37,13 @@ function RouteComponent() {
   }
 
   const handleSubmit = async () => {
-    setRecorderResetKey((k) => k + 1)
-    setFullText(undefined)
+    if (fullText && editorRef.current) {
+      const tokens = editorRef.current.getTokens()
+      const result = tokensToASRResult(tokens, fullText)
+      console.log('ASR Result:', result)
+    }
+    // setRecorderResetKey((k) => k + 1)
+    // setFullText(undefined)
   }
 
   return (
@@ -86,6 +93,7 @@ function RouteComponent() {
               <Refresh2 variant="Broken" size={20} className="text-[#FF9500]" />
             </button>
             <ASRTextEditor
+              ref={editorRef}
               key={resetKey}
               onIsModifiedChange={setIsModified}
               fullText={fullText}
