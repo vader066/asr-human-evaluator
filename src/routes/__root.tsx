@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
+import { Toaster } from 'sonner'
 
 import TanStackQueryProvider from '../integrations/tanstack-query/root-provider'
 
@@ -13,6 +14,7 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
+import { Navbar } from '#/components/Navbar'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -53,7 +55,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body className="font-sans antialiased wrap-anywhere">
         <TanStackQueryProvider>
-          {children}
+          <div className="relative flex w-full flex-col text-[#230c33]">
+            <Navbar />
+            {children}
+          </div>
           <TanStackDevtools
             config={{
               position: 'bottom-right',
@@ -67,6 +72,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             ]}
           />
         </TanStackQueryProvider>
+        <Toaster />
         <Scripts />
       </body>
     </html>
