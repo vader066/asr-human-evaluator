@@ -1,5 +1,5 @@
 # ── Stage 1: Build ──────────────────────────────────────────
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 COPY package*.json ./
@@ -8,19 +8,20 @@ COPY . .
 RUN npm run build
 
 # ── Stage 2: Run ────────────────────────────────────────────
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
-COPY --from=builder /app/.output ./.output
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
+COPY server.mjs ./server.mjs
 
 EXPOSE 7860
 
 ENV PORT=7860
 ENV HOST=0.0.0.0
 
-# node:20-alpine already has a 'node' user with UID 1000
 USER node
 
-CMD ["node", ".output/server/index.mjs"]
+CMD ["node", "server.mjs"]
