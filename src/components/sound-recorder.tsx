@@ -91,7 +91,7 @@ export function AudioRecorder({
             )}
           </div>
         )}
-        <div className="flex gap-8 items-center">
+        <div className="flex sm:gap-8 gap-5 w-fit items-center">
           {!disableDelete && status === 'stopped' && mediaBlobUrl && (
             <Trash
               role="button"
@@ -114,7 +114,7 @@ export function AudioRecorder({
             </div>
           )}
           {mediaBlobUrl && !disableSend && (
-            <div className="flex items-center ml-5 transition-all">
+            <div className="flex items-center sm:ml-5 ml-2 transition-all">
               <Send
                 role="button"
                 onClick={handleSubmit}
