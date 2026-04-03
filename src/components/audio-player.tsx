@@ -83,7 +83,7 @@ export default function AudioPlayer({
   }
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-4 sm:w-auto w-1/2">
       <audio ref={audioRef} src={src} />
 
       <button
@@ -111,7 +111,7 @@ export default function AudioPlayer({
         }}
       />
 
-      <span className="flex items-center justify-between w-20">
+      <span className="flex items-center justify-between sm:w-20 w-0">
         <span className="w-fit text-nowrap">{formatTime(currentTime)}</span>
         <span>/</span>
         <span className="w-fit text-nowrap">{formatTime(duration)}</span>

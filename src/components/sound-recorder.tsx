@@ -68,13 +68,18 @@ export function AudioRecorder({
         {!disableDelete && (
           <div className="flex items-center w-full justify-center py-6">
             {isIdle && (
-              <button
-                disabled={status === 'acquiring_media'}
-                className="cursor-pointer size-32 rounded-full shadow-lg flex items-center justify-center bg-[#ffd6ff] text-[#800080]"
-                onClick={start}
-              >
-                <Microphone variant="Bold" size={30} />
-              </button>
+              <div className="flex flex-col gap-3 items-center">
+                <button
+                  disabled={status === 'acquiring_media'}
+                  className="cursor-pointer size-32 hover:scale-95 transition rounded-full shadow-lg flex items-center justify-center bg-[#ffd6ff] text-[#800080]"
+                  onClick={start}
+                >
+                  <Microphone variant="Bold" size={30} />
+                </button>
+                <span className="text-sm text-black/30 italic">
+                  Click to start recording
+                </span>
+              </div>
             )}
             {status === 'recording' && (
               <button
@@ -86,7 +91,7 @@ export function AudioRecorder({
             )}
           </div>
         )}
-        <div className="flex gap-8 items-center">
+        <div className="flex sm:gap-8 gap-5 w-fit items-center">
           {!disableDelete && status === 'stopped' && mediaBlobUrl && (
             <Trash
               role="button"
@@ -109,7 +114,7 @@ export function AudioRecorder({
             </div>
           )}
           {mediaBlobUrl && !disableSend && (
-            <div className="flex items-center ml-5 transition-all">
+            <div className="flex items-center sm:ml-5 ml-2 transition-all">
               <Send
                 role="button"
                 onClick={handleSubmit}
