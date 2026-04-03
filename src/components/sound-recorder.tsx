@@ -22,7 +22,7 @@ export function AudioRecorder({
   } = useReactMediaRecorder({
     audio: true,
     video: false,
-    blobPropertyBag: { type: 'audio/wav' },
+    blobPropertyBag: { type: 'audio/mpeg' },
   })
 
   let errMsg = ''
@@ -64,39 +64,42 @@ export function AudioRecorder({
   return (
     <div className="flex flex-col gap-5">
       {errMsg && <div className="text-red-500">Error: {errMsg}</div>}
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col items-center  gap-4">
         {!disableDelete && (
-          <div className="size-8 flex items-center">
+          <div className="flex items-center w-full justify-center py-6">
             {isIdle && (
               <button
                 disabled={status === 'acquiring_media'}
-                className="cursor-pointer text-[#800080]"
+                className="cursor-pointer size-32 rounded-full shadow-lg flex items-center justify-center bg-[#ffd6ff] text-[#800080]"
                 onClick={start}
               >
-                <Microphone variant="Bold" size={25} />
+                <Microphone variant="Bold" size={30} />
               </button>
             )}
-            {status === 'stopped' && mediaBlobUrl && (
-              <Trash
-                role="button"
-                onClick={() => {
-                  clearBlobUrl()
-                }}
-                variant="Bulk"
-                size={20}
-                className="text-red-500 cursor-pointer hover:scale-110"
-              />
-            )}
             {status === 'recording' && (
-              <button className="cursor-pointer text-[#800080]" onClick={stop}>
+              <button
+                className="cursor-pointer size-32 rounded-full shadow-lg flex items-center justify-center bg-[#ffd6ff] text-[#800080]"
+                onClick={stop}
+              >
                 <Stop variant="Bold" size={25} />
               </button>
             )}
           </div>
         )}
-        <div className="flex items-center">
+        <div className="flex gap-8 items-center">
+          {!disableDelete && status === 'stopped' && mediaBlobUrl && (
+            <Trash
+              role="button"
+              onClick={() => {
+                clearBlobUrl()
+              }}
+              variant="Bulk"
+              size={20}
+              className="text-red-500 cursor-pointer hover:scale-110"
+            />
+          )}
           {mediaBlobUrl && (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 ">
               <AudioPlayer src={mediaBlobUrl} onFirstListen={() => {}} />
             </div>
           )}
@@ -105,18 +108,18 @@ export function AudioRecorder({
               {formatTime(seconds)}
             </div>
           )}
+          {mediaBlobUrl && !disableSend && (
+            <div className="flex items-center ml-5 transition-all">
+              <Send
+                role="button"
+                onClick={handleSubmit}
+                variant="Bold"
+                className="text-green-600 cursor-pointer hover:scale-110"
+                size={28}
+              />
+            </div>
+          )}
         </div>
-        {mediaBlobUrl && !disableSend && (
-          <div className="flex items-center ml-5 transition-all">
-            <Send
-              role="button"
-              onClick={handleSubmit}
-              variant="Bold"
-              className="text-green-600 cursor-pointer hover:scale-110"
-              size={28}
-            />
-          </div>
-        )}
       </div>
     </div>
   )
