@@ -68,13 +68,18 @@ export function AudioRecorder({
         {!disableDelete && (
           <div className="flex items-center w-full justify-center py-6">
             {isIdle && (
-              <button
-                disabled={status === 'acquiring_media'}
-                className="cursor-pointer size-32 rounded-full shadow-lg flex items-center justify-center bg-[#ffd6ff] text-[#800080]"
-                onClick={start}
-              >
-                <Microphone variant="Bold" size={30} />
-              </button>
+              <div className="flex flex-col gap-3 items-center">
+                <button
+                  disabled={status === 'acquiring_media'}
+                  className="cursor-pointer size-32 hover:scale-95 transition rounded-full shadow-lg flex items-center justify-center bg-[#ffd6ff] text-[#800080]"
+                  onClick={start}
+                >
+                  <Microphone variant="Bold" size={30} />
+                </button>
+                <span className="text-sm text-black/30 italic">
+                  Click to start recording
+                </span>
+              </div>
             )}
             {status === 'recording' && (
               <button
