@@ -112,15 +112,15 @@ export default function AudioPlayer({
       />
 
       <span className="flex items-center justify-between w-20">
-        <span className="w-fit">{formatTime(currentTime)}</span>
+        <span className="w-fit text-nowrap">{formatTime(currentTime)}</span>
         <span>/</span>
-        <span className="w-fit">{formatTime(duration)}</span>
+        <span className="w-fit text-nowrap">{formatTime(duration)}</span>
       </span>
     </div>
   )
 }
 
-const formatTime = (seconds: number): string => {
+export const formatTime = (seconds: number): string => {
   const mins = Math.floor(seconds / 60)
   const secs = Math.floor(seconds % 60)
   return `${mins}:${secs.toString().padStart(2, '0')}`
