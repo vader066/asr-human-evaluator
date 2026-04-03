@@ -1,26 +1,15 @@
 import { createPortal } from 'react-dom'
 import { cn } from '#/lib/utils'
 import { TEXT_CURSOR } from '#/lib/cursors'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  forwardRef,
+  useImperativeHandle,
+} from 'react'
 import { ArrowDown2, Back, Edit2, Trash } from 'iconsax-reactjs'
-
-type Token =
-  | {
-      type: 'word'
-      text: string
-      id: number
-      original: boolean
-      marked: boolean
-      replacement?: string
-    }
-  | {
-      type: 'punctuation'
-      text: string
-      id: number
-      original: boolean
-      marked: boolean
-      replacement?: string
-    }
 
 function tokenize(fullText: string): Token[] {
   let counter = 0
@@ -34,6 +23,7 @@ function tokenize(fullText: string): Token[] {
           id: counter++,
           original: true,
           marked: false,
+          deleted: false,
         },
       ]
     const [, text, punctuation] = match
@@ -45,6 +35,7 @@ function tokenize(fullText: string): Token[] {
         id: counter++,
         original: true,
         marked: false,
+        deleted: false,
       })
     if (punctuation)
       tokens.push({
@@ -53,6 +44,7 @@ function tokenize(fullText: string): Token[] {
         id: counter++,
         original: true,
         marked: false,
+        deleted: false,
       })
     return tokens
   })
@@ -63,24 +55,29 @@ const serializeTokens = (tokens: Token[]) =>
     .map((t) => `${t.replacement ?? t.text}${t.marked ? '✓' : ''}`)
     .join(' ')
 
-export function ASRTextEditor({
-  fullText,
-  onIsModifiedChange,
-}: {
-  fullText: string
-  onIsModifiedChange?: (isModified: boolean) => void
-}) {
+export const ASRTextEditor = forwardRef<
+  { getTokens: () => Token[] },
+  {
+    fullText: string
+    onIsModifiedChange?: (isModified: boolean) => void
+  }
+>(function ASRTextEditor({ fullText, onIsModifiedChange }, ref) {
   const originalTokensRef = useRef<Token[]>(tokenize(fullText))
   const [tokens, setTokens] = useState<Token[]>(originalTokensRef.current)
 
   const firstWordIndices = new Set<number>()
-  firstWordIndices.add(0) // actual first word
+
+  // find the first non-deleted word token
+  const firstWordIndex = tokens.findIndex(
+    (t) => t.type === 'word' && !t.deleted,
+  )
+  if (firstWordIndex !== -1) firstWordIndices.add(firstWordIndex)
 
   tokens.forEach((token, index) => {
     if (token.type === 'punctuation' && token.text === '.') {
       // find the next word token after this fullstop
       const nextWordIndex = tokens.findIndex(
-        (t, i) => i > index && t.type === 'word',
+        (t, i) => i > index && t.type === 'word' && !t.deleted,
       )
       if (nextWordIndex !== -1) firstWordIndices.add(nextWordIndex)
     }
@@ -96,9 +93,29 @@ export function ASRTextEditor({
     onIsModifiedChange?.(isModified)
   }, [isModified, onIsModifiedChange])
 
+  useImperativeHandle(ref, () => ({
+    getTokens: () => tokens,
+  }))
+
   const deleteWord = (index: number) => {
-    setTokens((prev) => prev.filter((_, i) => i !== index))
+    const tokenToDelete = tokens[index]
+
+    if (!tokenToDelete.original) {
+      // for inserted words, remove from array entirely
+      setTokens((prev) => prev.filter((token) => token.id !== tokenToDelete.id))
+    } else {
+      // for original words, just mark as deleted
+      setTokens((prev) =>
+        prev.map((token) => {
+          if (token.id === tokenToDelete.id) {
+            return { ...token, deleted: true }
+          }
+          return token
+        }),
+      )
+    }
   }
+
   const handleInsert = (
     index: number,
     newWord: string,
@@ -111,6 +128,7 @@ export function ASRTextEditor({
       id: Date.now(),
       original: false,
       marked: false,
+      deleted: false,
     }
     const insertIndex = position === 'left' ? index : index + 1
     setTokens((prev) => [
@@ -144,10 +162,14 @@ export function ASRTextEditor({
   }
 
   return (
-    <div className="w-full border border-black/10 bg-gray-100/10 p-4 rounded-2xl flex flex-wrap gap-4 text-base text-black/70 font-medium">
+    <div className="w-full border min-h-16 border-black/10 bg-gray-100/10 p-4 rounded-2xl flex flex-wrap gap-4 text-base text-black/70 font-medium">
       {tokens.map((token, index) => {
         if (token.type === 'punctuation') {
           return <PunctuationButton key={token.id} punctuation={token.text} />
+        }
+
+        if (token.deleted) {
+          return null
         }
 
         return (
@@ -170,7 +192,8 @@ export function ASRTextEditor({
       })}
     </div>
   )
-}
+})
+
 type wordButtonProps = {
   original: boolean
   firstWord?: boolean
