@@ -72,6 +72,7 @@ export function tokensToASRResult(
 
   const summary: ASRSummary = {
     originalText,
+    correctedText,
     flaggedWords,
     flaggedCount: flaggedWords.length,
   }

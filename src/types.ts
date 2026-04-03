@@ -25,6 +25,7 @@ type MarkedToken = {
 
 interface ASRSummary {
   originalText: string
+  correctedText: string
   flaggedWords: MarkedToken[]
   flaggedCount: number
 }
