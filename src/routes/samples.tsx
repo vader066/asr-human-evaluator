@@ -3,6 +3,7 @@ import { InfinitySpinner } from '#/components/spinner'
 import { WithWallpaper } from '#/components/WallpaperBackground'
 import { useGetPreRecordings } from '#/hooks/usePreRecordings'
 import { createFileRoute } from '@tanstack/react-router'
+import { Send2 } from 'iconsax-reactjs'
 
 export const Route = createFileRoute('/samples')({
   component: RouteComponent,
@@ -43,6 +44,15 @@ function RouteComponent() {
       {data && (
         <div className="flex flex-col w-[90%] md:w-[80%] lg:w-[60%] max-w-212.5 gap-6">
           <RecordingList recordings={data} />
+          <div className="w-full flex items-center justify-end">
+            <button
+              onClick={() => {}}
+              className="px-5 py-2 rounded-xl flex items-center gap-2 border-b-black/30 border-b-3! w-fit bg-green-600 font-bold cursor-pointer text-white"
+            >
+              Submit
+              <Send2 variant="Broken" size={24} />
+            </button>
+          </div>
         </div>
       )}
     </main>
