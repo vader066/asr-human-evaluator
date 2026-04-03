@@ -1,11 +1,38 @@
 import { cn } from '#/lib/utils'
 import type { PreRecording } from '#/services/pre-recorded'
 import { ArrowDown2, Refresh2, VolumeMute } from 'iconsax-reactjs'
-import { useState } from 'react'
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { ASRTextEditor } from './asr-text-editor'
 import AudioPlayer from './audio-player'
 
-export function RecordingList({ recordings }: { recordings: PreRecording[] }) {
+export type RecordingListRef = {
+  getTokensByRecording: () => Array<{ audioSrc: string; tokens: any[] }>
+}
+
+export const RecordingList = forwardRef<
+  RecordingListRef,
+  { recordings: PreRecording[] }
+>(function RecordingList({ recordings }, ref) {
+  const editorsRef = useRef<Map<string, { getTokens: () => any[] }>>(new Map())
+
+  useImperativeHandle(ref, () => ({
+    getTokensByRecording: () => {
+      return recordings
+        .map((recording) => ({
+          audioSrc: recording.audioSrc,
+          tokens: editorsRef.current.get(recording.audioSrc)?.getTokens() || [],
+        }))
+        .filter((item) => item.tokens.length > 0)
+    },
+  }))
+
+  const registerEditor = (
+    audioSrc: string,
+    editor: { getTokens: () => any[] },
+  ) => {
+    editorsRef.current.set(audioSrc, editor)
+  }
+
   return (
     <div className="w-full flex-flex-col">
       {recordings.map((item, index) => {
@@ -14,27 +41,36 @@ export function RecordingList({ recordings }: { recordings: PreRecording[] }) {
             preRecording={item}
             index={index + 1}
             lastItem={index === recordings.length - 1}
+            onEditorReady={registerEditor}
           />
         )
       })}
     </div>
   )
-}
+})
 
 function ListItem({
   preRecording,
   lastItem = false,
   index,
+  onEditorReady,
 }: {
   preRecording: PreRecording
   lastItem: boolean
   index: number
+  onEditorReady: (audioSrc: string, editor: { getTokens: () => any[] }) => void
 }) {
   const [showDropdown, setShowDropdown] = useState(false)
   const [isModified, setIsModified] = useState(false)
   const [listened, setListened] = useState(false)
   const fileName = preRecording.audioSrc.split('/').pop()
   const [resetKey, setResetKey] = useState<number>(0)
+
+  const handleEditorRef = (editor: { getTokens: () => any[] } | null) => {
+    if (editor) {
+      onEditorReady(preRecording.audioSrc, editor)
+    }
+  }
   return (
     <div className="w-full flex flex-col">
       <div
@@ -95,6 +131,7 @@ function ListItem({
           src={preRecording.audioSrc}
         />
         <ASRTextEditor
+          ref={handleEditorRef}
           key={resetKey}
           fullText={preRecording.output}
           onIsModifiedChange={setIsModified}
