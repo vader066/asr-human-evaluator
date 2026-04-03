@@ -1,25 +1,18 @@
-import { RecordingList } from '#/components/RecordingList'
-import { useGetPreRecordings } from '#/hooks/usePreRecordings'
-import { createFileRoute } from '@tanstack/react-router'
+import { InfinitySpinner } from '#/components/spinner'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/')({ component: App })
+export const Route = createFileRoute('/')({
+  component: App,
+  beforeLoad: () => {
+    throw redirect({ to: '/samples' })
+  },
+})
 
 function App() {
-  const { isLoading, error, data } = useGetPreRecordings()
-
-  if (isLoading) {
-    return <div>Loading...</div>
-  }
-
-  if (error !== null) {
-    return <div>Error: {error}</div>
-  }
-
   return (
-    <main className="page-wrap px-4 pb-8 pt-14">
-      <div className="flex flex-col gap-6">
-        <RecordingList recordings={data} />
-      </div>
-    </main>
+    <div className="flex flex-col items-center justify-center h-[80dvh]">
+      <InfinitySpinner size={300} className="text-black/50" />
+      <span className="text-2xl text-black/50">Loading...</span>
+    </div>
   )
 }

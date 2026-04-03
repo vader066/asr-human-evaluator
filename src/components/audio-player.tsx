@@ -83,7 +83,7 @@ export default function AudioPlayer({
   }
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-4 sm:w-auto w-1/2">
       <audio ref={audioRef} src={src} />
 
       <button
@@ -111,16 +111,16 @@ export default function AudioPlayer({
         }}
       />
 
-      <span className="flex items-center justify-between w-20">
-        <span className="w-fit">{formatTime(currentTime)}</span>
+      <span className="flex items-center justify-between sm:w-20 w-0">
+        <span className="w-fit text-nowrap">{formatTime(currentTime)}</span>
         <span>/</span>
-        <span className="w-fit">{formatTime(duration)}</span>
+        <span className="w-fit text-nowrap">{formatTime(duration)}</span>
       </span>
     </div>
   )
 }
 
-const formatTime = (seconds: number): string => {
+export const formatTime = (seconds: number): string => {
   const mins = Math.floor(seconds / 60)
   const secs = Math.floor(seconds % 60)
   return `${mins}:${secs.toString().padStart(2, '0')}`
