@@ -1,3 +1,5 @@
+import jsPDF from 'jspdf'
+
 export function tokensToASRResult(
   tokens: Token[],
   originalText: string,
@@ -90,4 +92,29 @@ export function tokensToASRResult(
   }
 
   return { summary, detail }
+}
+
+export function downloadResultAsPDF(result: {
+  summary: ASRSummary
+  detail: ASRDetailedComparison
+}) {
+  const doc = new jsPDF()
+  const json = JSON.stringify(result, null, 2)
+  const lines = doc.splitTextToSize(json, 180)
+  doc.setFont('courier')
+  doc.setFontSize(8)
+  doc.text(lines, 10, 10)
+  doc.save('asr-result.pdf')
+}
+
+export function downloadResultAsJSON(result: object) {
+  const blob = new Blob([JSON.stringify(result, null, 2)], {
+    type: 'application/json',
+  })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'asr-result.json'
+  a.click()
+  URL.revokeObjectURL(url)
 }
