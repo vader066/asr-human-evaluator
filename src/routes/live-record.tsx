@@ -2,6 +2,7 @@ import { ASRTextEditor } from '#/components/asr-text-editor'
 import { AudioRecorder } from '#/components/sound-recorder'
 import { InfinitySpinner } from '#/components/spinner'
 import { cn } from '#/lib/utils'
+import { transcribeAudio } from '#/services/live-recording'
 import { createFileRoute } from '@tanstack/react-router'
 import { Refresh2 } from 'iconsax-reactjs'
 import { useState } from 'react'
@@ -10,34 +11,6 @@ import { toast } from 'sonner'
 export const Route = createFileRoute('/live-record')({
   component: RouteComponent,
 })
-
-async function transcribeAudio(blobUrl: string): Promise<{ data: string }> {
-  // Fetch the blob from the URL
-  const response = await fetch(blobUrl)
-  const audioBlob = await response.blob()
-
-  // Send to the transcription API
-  const apiResponse = await fetch(
-    'https://translation-api.ghananlp.org/asr/v1/transcribe?language=tw',
-    {
-      method: 'POST',
-      headers: {
-        'Ocp-Apim-Subscription-Key': '17c6ddf5853a41248475177294171046',
-        'Content-Type': 'audio/mpeg',
-      },
-      body: audioBlob,
-    },
-  )
-
-  if (!apiResponse.ok) {
-    throw new Error(
-      `API error: ${apiResponse.status} ${apiResponse.statusText}`,
-    )
-  }
-
-  const result = await apiResponse.json()
-  return { data: result.transcription || result.data || JSON.stringify(result) }
-}
 
 function RouteComponent() {
   const [fullText, setFullText] = useState<string | undefined>(undefined)
