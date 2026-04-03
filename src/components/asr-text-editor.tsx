@@ -98,15 +98,22 @@ export const ASRTextEditor = forwardRef<
   }))
 
   const deleteWord = (index: number) => {
-    // should not remove the token, just set deleted: true, and skip it in rendering
-    setTokens((prev) =>
-      prev.map((token) => {
-        if (token.id === tokens[index].id) {
-          return { ...token, deleted: true }
-        }
-        return token
-      }),
-    )
+    const tokenToDelete = tokens[index]
+
+    if (!tokenToDelete.original) {
+      // for inserted words, remove from array entirely
+      setTokens((prev) => prev.filter((token) => token.id !== tokenToDelete.id))
+    } else {
+      // for original words, just mark as deleted
+      setTokens((prev) =>
+        prev.map((token) => {
+          if (token.id === tokenToDelete.id) {
+            return { ...token, deleted: true }
+          }
+          return token
+        }),
+      )
+    }
   }
 
   const handleInsert = (
