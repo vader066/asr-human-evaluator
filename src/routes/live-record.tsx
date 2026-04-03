@@ -4,9 +4,13 @@ import { InfinitySpinner } from '#/components/spinner'
 import { WithWallpaper } from '#/components/WallpaperBackground'
 import { cn } from '#/lib/utils'
 import { transcribeAudio } from '#/services/live-recording'
-import { tokensToASRResult } from '#/services/asr'
+import {
+  downloadResultAsJSON,
+  downloadResultAsPDF,
+  tokensToASRResult,
+} from '#/services/asr'
 import { createFileRoute } from '@tanstack/react-router'
-import { Refresh2 } from 'iconsax-reactjs'
+import { Microphone, Refresh2, Send2 } from 'iconsax-reactjs'
 import { useState, useRef } from 'react'
 import { toast } from 'sonner'
 
@@ -26,7 +30,9 @@ function RouteComponent() {
     try {
       setIsLoading(true)
       const apiData = await transcribeAudio(blobUrl)
-      setFullText(apiData.data)
+      // Strip surrounding quotes from the response
+      const text = apiData.data.replace(/^"|"$/g, '')
+      setFullText(text)
       setIsLoading(false)
     } catch (error) {
       console.error('Transcription error:', error)
@@ -40,10 +46,13 @@ function RouteComponent() {
     if (fullText && editorRef.current) {
       const tokens = editorRef.current.getTokens()
       const result = tokensToASRResult(tokens, fullText)
-      console.log('ASR Result:', result)
+      downloadResultAsJSON(result)
     }
-    // setRecorderResetKey((k) => k + 1)
-    // setFullText(undefined)
+  }
+
+  const handleClear = async () => {
+    setRecorderResetKey((k) => k + 1)
+    setFullText(undefined)
   }
 
   return (
@@ -98,12 +107,20 @@ function RouteComponent() {
               onIsModifiedChange={setIsModified}
               fullText={fullText}
             />
-            <div className="w-full flex justify-end">
+            <div className="w-full flex gap-6 items-center justify-end">
+              <button
+                onClick={handleClear}
+                className="px-5 py-2 rounded-xl flex items-center gap-2 border-b-black/30 border-b-3! w-fit bg-red-600 font-bold cursor-pointer text-white"
+              >
+                New Record
+                <Microphone variant="Broken" size={24} />
+              </button>
               <button
                 onClick={handleSubmit}
-                className="px-5 py-2 rounded-xl border-b-black/30 border-b-3! w-fit bg-green-600 font-bold cursor-pointer text-white"
+                className="px-5 py-2 rounded-xl flex items-center gap-2 border-b-black/30 border-b-3! w-fit bg-green-600 font-bold cursor-pointer text-white"
               >
                 Submit
+                <Send2 variant="Broken" size={24} />
               </button>
             </div>
           </div>
