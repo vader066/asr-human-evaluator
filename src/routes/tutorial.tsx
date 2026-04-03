@@ -2,7 +2,7 @@ import { WithWallpaper } from '#/components/WallpaperBackground'
 import { createFileRoute } from '@tanstack/react-router'
 import { ASRTextEditor } from '#/components/asr-text-editor'
 import { useRef, useState, useMemo, useEffect } from 'react'
-import { ArrowLeft2, ArrowRight2 } from 'iconsax-reactjs'
+import { ArrowLeft2, ArrowRight2, Refresh2 } from 'iconsax-reactjs'
 import { cn } from '#/lib/utils'
 import type { Token } from '#/types'
 
@@ -43,6 +43,7 @@ function RouteComponent() {
   const [currentSection, setCurrentSection] = useState<Section>('flag')
   const [completed, setCompleted] = useState(false)
   const [tokens, setTokens] = useState<Token[]>([])
+  const [resetKey, setResetKey] = useState<number>(0)
 
   const sectionIndex = SECTIONS.findIndex((s) => s.id === currentSection)
   const currentSectionData = SECTIONS[sectionIndex]
@@ -197,24 +198,45 @@ function RouteComponent() {
               <h3 className="font-semibold text-[#173a40] mb-2">
                 📋 Instructions:
               </h3>
-              <p className="text-[#416166] font-medium">
+              <p className="text-[#416166] font-medium mb-3">
                 {currentSection === 'flag' &&
                   'Click on the word "mmm" to flag it'}
                 {currentSection === 'delete' &&
                   'Hover over "mmm" and click the trash icon to delete it'}
                 {currentSection === 'edit' &&
-                  'Flag and then hover over "Humphrey" and click the pencil icon. Replace with your first name'}
+                  'Hover over "Humphrey" and click the pencil icon. Replace with your first name'}
                 {currentSection === 'insert' &&
                   'Hover between words and click when the cursor turns blue. Insert your surname as the last word'}
+              </p>
+              <p className="text-xs text-[#416166]/70">
+                💡 Tip: Click the refresh icon to reset the editor and start
+                over
               </p>
             </div>
 
             {/* Editor */}
             <div className="mb-8">
-              <label className="block text-sm font-semibold text-[#173a40] mb-3">
-                Sample Text:
-              </label>
-              <ASRTextEditor ref={editorRef} fullText={SAMPLE_TEXT} />
+              <div className="flex items-center justify-between mb-3">
+                <label className="block text-sm font-semibold text-[#173a40]">
+                  Sample Text:
+                </label>
+                <button
+                  onClick={() => setResetKey((k) => k + 1)}
+                  className="p-1.5 flex items-center justify-center rounded-lg hover:bg-gray-200 transition-colors"
+                  title="Reset editor"
+                >
+                  <Refresh2
+                    variant="Broken"
+                    size={18}
+                    className="text-[#4fb8b2]"
+                  />
+                </button>
+              </div>
+              <ASRTextEditor
+                key={resetKey}
+                ref={editorRef}
+                fullText={SAMPLE_TEXT}
+              />
             </div>
 
             {/* Success Message */}
