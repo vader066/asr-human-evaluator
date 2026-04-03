@@ -1,9 +1,15 @@
-import { RecordingList } from '#/components/RecordingList'
+import {
+  RecordingList,
+  type RecordingListRef,
+} from '#/components/RecordingList'
 import { InfinitySpinner } from '#/components/spinner'
 import { WithWallpaper } from '#/components/WallpaperBackground'
 import { useGetPreRecordings } from '#/hooks/usePreRecordings'
+import { downloadResultAsJSON, tokensToASRResult } from '#/services/asr'
 import { createFileRoute } from '@tanstack/react-router'
 import { Send2 } from 'iconsax-reactjs'
+import { useRef } from 'react'
+import { toast } from 'sonner'
 
 export const Route = createFileRoute('/samples')({
   component: RouteComponent,
@@ -11,6 +17,29 @@ export const Route = createFileRoute('/samples')({
 
 function RouteComponent() {
   const { isLoading, error, data } = useGetPreRecordings()
+  const recordingListRef = useRef<RecordingListRef>(null)
+
+  const handleSubmit = () => {
+    if (!data || !recordingListRef.current) return
+
+    const tokensByRecording = recordingListRef.current.getTokensByRecording()
+
+    const results = tokensByRecording.map(({ audioSrc, tokens }) => {
+      const recording = data.find((r) => r.audioSrc === audioSrc)
+      if (!recording) return null
+
+      const fileName = audioSrc.split('/').pop() || 'unknown'
+      const result = tokensToASRResult(tokens, recording.output)
+
+      return {
+        file: fileName,
+        result,
+      }
+    })
+
+    downloadResultAsJSON(results.filter(Boolean))
+    toast.success('Results downloaded successfully!')
+  }
 
   return (
     <main className="page-wrap flex flex-col gap-5 items-center w-full pb-20">
@@ -43,10 +72,10 @@ function RouteComponent() {
 
       {data && (
         <div className="flex flex-col w-[90%] md:w-[80%] lg:w-[60%] max-w-212.5 gap-6">
-          <RecordingList recordings={data} />
+          <RecordingList ref={recordingListRef} recordings={data} />
           <div className="w-full flex items-center justify-end">
             <button
-              onClick={() => {}}
+              onClick={handleSubmit}
               className="px-5 py-2 rounded-xl flex items-center gap-2 border-b-black/30 border-b-3! w-fit bg-green-600 font-bold cursor-pointer text-white"
             >
               Submit
