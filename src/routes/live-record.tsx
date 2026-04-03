@@ -4,11 +4,7 @@ import { InfinitySpinner } from '#/components/spinner'
 import { WithWallpaper } from '#/components/WallpaperBackground'
 import { cn } from '#/lib/utils'
 import { transcribeAudio } from '#/services/live-recording'
-import {
-  downloadResultAsJSON,
-  downloadResultAsPDF,
-  tokensToASRResult,
-} from '#/services/asr'
+import { downloadResultAsJSON, tokensToASRResult } from '#/services/asr'
 import { createFileRoute } from '@tanstack/react-router'
 import { Microphone, Refresh2, Send2 } from 'iconsax-reactjs'
 import { useState, useRef } from 'react'
