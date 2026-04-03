@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { ASRTextEditor } from '#/components/asr-text-editor'
 import { useRef, useState, useMemo, useEffect } from 'react'
 import { ArrowLeft2, ArrowRight2, Refresh2 } from 'iconsax-reactjs'
+import Confetti from 'react-confetti'
 import { cn } from '#/lib/utils'
 import type { Token } from '#/types'
 
@@ -101,6 +102,15 @@ function RouteComponent() {
   if (completed) {
     return (
       <div className="w-full min-h-screen flex flex-col bg-linear-to-br from-[#f3faf5] to-[#e7f0e8]">
+        <Confetti
+          width={typeof window !== 'undefined' ? window.innerWidth : 0}
+          height={typeof window !== 'undefined' ? window.innerHeight : 0}
+          numberOfPieces={200}
+          gravity={0.4}
+          initialVelocityY={12}
+          initialVelocityX={6}
+          recycle={false}
+        />
         <WithWallpaper
           color="black"
           opacity={0.03}
