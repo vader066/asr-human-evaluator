@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "build": "vite build",
+    "start": "node .output/server/index.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint",
@@ -35,6 +36,7 @@
     "papaparse": "^5.5.3",
     "react": "^19.2.0",
     "react-audio-visualize": "^1.2.0",
+    "react-confetti": "^6.4.0",
     "react-dom": "^19.2.0",
     "react-media-recorder": "^1.7.2",
     "sonner": "^2.0.7",
