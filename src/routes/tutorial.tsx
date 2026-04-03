@@ -104,7 +104,7 @@ function RouteComponent() {
         <WithWallpaper
           color="black"
           opacity={0.03}
-          className="w-full pt-20 rounded-b-[48px] mb-12 flex h-fit bg-linear-to-r from-[#4fb8b2]/20 to-[#2f6a4a]/20 overflow-hidden flex-col pb-20 gap-8 border-b border-[#173a40]/14 p-8"
+          className="w-full h-89 rounded-b-[48px] mb-8 flex justify-end bg-linear-to-r from-[#4fb8b2]/20 to-[#2f6a4a]/20 overflow-hidden flex-col pb-12 gap-8 border-b border-[#173a40]/14 p-8"
         >
           <h1 className="text-6xl text-center font-uber text-[#173a40] font-bold">
             🎉 Tutorial Complete!
@@ -204,7 +204,7 @@ function RouteComponent() {
                 {currentSection === 'delete' &&
                   'Hover over "mmm" and click the trash icon to delete it'}
                 {currentSection === 'edit' &&
-                  'Hover over "Humphrey" and click the pencil icon. Replace with your first name'}
+                  'First flag the word "Humphrey" and then hover over it and click the pencil icon. Replace by typing your first name in the input field and hitting the enter key'}
                 {currentSection === 'insert' &&
                   'Hover between words and click when the cursor turns blue. Insert your surname as the last word'}
               </p>
