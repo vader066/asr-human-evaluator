@@ -12,6 +12,7 @@ type Token =
       original: boolean
       marked: boolean
       replacement?: string
+      deleted: boolean
     }
   | {
       type: 'punctuation'
@@ -20,6 +21,7 @@ type Token =
       original: boolean
       marked: boolean
       replacement?: string
+      deleted: boolean
     }
 
 function tokenize(fullText: string): Token[] {
@@ -34,6 +36,7 @@ function tokenize(fullText: string): Token[] {
           id: counter++,
           original: true,
           marked: false,
+          deleted: false,
         },
       ]
     const [, text, punctuation] = match
@@ -45,6 +48,7 @@ function tokenize(fullText: string): Token[] {
         id: counter++,
         original: true,
         marked: false,
+        deleted: false,
       })
     if (punctuation)
       tokens.push({
@@ -53,6 +57,7 @@ function tokenize(fullText: string): Token[] {
         id: counter++,
         original: true,
         marked: false,
+        deleted: false,
       })
     return tokens
   })
@@ -74,13 +79,18 @@ export function ASRTextEditor({
   const [tokens, setTokens] = useState<Token[]>(originalTokensRef.current)
 
   const firstWordIndices = new Set<number>()
-  firstWordIndices.add(0) // actual first word
+
+  // find the first non-deleted word token
+  const firstWordIndex = tokens.findIndex(
+    (t) => t.type === 'word' && !t.deleted,
+  )
+  if (firstWordIndex !== -1) firstWordIndices.add(firstWordIndex)
 
   tokens.forEach((token, index) => {
     if (token.type === 'punctuation' && token.text === '.') {
       // find the next word token after this fullstop
       const nextWordIndex = tokens.findIndex(
-        (t, i) => i > index && t.type === 'word',
+        (t, i) => i > index && t.type === 'word' && !t.deleted,
       )
       if (nextWordIndex !== -1) firstWordIndices.add(nextWordIndex)
     }
@@ -97,8 +107,17 @@ export function ASRTextEditor({
   }, [isModified, onIsModifiedChange])
 
   const deleteWord = (index: number) => {
-    setTokens((prev) => prev.filter((_, i) => i !== index))
+    // should not remove the token, just set deleted: true, and skip it in rendering
+    setTokens((prev) =>
+      prev.map((token) => {
+        if (token.id === tokens[index].id) {
+          return { ...token, deleted: true }
+        }
+        return token
+      }),
+    )
   }
+
   const handleInsert = (
     index: number,
     newWord: string,
@@ -111,6 +130,7 @@ export function ASRTextEditor({
       id: Date.now(),
       original: false,
       marked: false,
+      deleted: false,
     }
     const insertIndex = position === 'left' ? index : index + 1
     setTokens((prev) => [
@@ -144,10 +164,14 @@ export function ASRTextEditor({
   }
 
   return (
-    <div className="w-full border border-black/10 bg-gray-100/10 p-4 rounded-2xl flex flex-wrap gap-4 text-base text-black/70 font-medium">
+    <div className="w-full border min-h-16 border-black/10 bg-gray-100/10 p-4 rounded-2xl flex flex-wrap gap-4 text-base text-black/70 font-medium">
       {tokens.map((token, index) => {
         if (token.type === 'punctuation') {
           return <PunctuationButton key={token.id} punctuation={token.text} />
+        }
+
+        if (token.deleted) {
+          return null
         }
 
         return (
