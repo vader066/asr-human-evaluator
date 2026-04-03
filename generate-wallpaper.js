@@ -9,7 +9,7 @@ const iconsDir = path.join(__dirname, 'public', 'icons')
 const outputFile = path.join(__dirname, 'public', 'wallpaper.svg')
 
 // SVG configuration — 2:1 width:height ratio
-const CANVAS_WIDTH = 1400
+const CANVAS_WIDTH = 2000
 const CANVAS_HEIGHT = 700
 const ICON_SIZE = 30 // Icon cell size
 const PADDING = 24 // Gap between icons
