@@ -26,11 +26,12 @@ request: email, password
 
 - get refresh token from httpOnly cookie
 - decode refresh token for user data
-- get refresh session from db by user id and verify (for expiry, revokation and matching hash)
+- get refresh session from db by session's id and verify (for expiry, revokation and matching hash)
 - generate new access token with user data
 - generate new refresh token with user data
 - hash new refresh token
-- replace/update user's refresh session in db
+- revoke old session
+- add new refresh session
 - respond with new access token in authorization header and new refresh token as new httpOnly cookie
 
 (`Remember to let client intercept response headers and update access tokens when header is present `)
@@ -52,3 +53,9 @@ request: email, password
 - decode refreshToken for user data
 - verify refreshToken
 - update user's refresh session revoked_at
+
+### Libraries:
+
+- pyjwt / fastapi-jwt-auth
+- asyncpg
+- bcrypt
