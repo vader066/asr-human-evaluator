@@ -1,31 +1,21 @@
-from fastapi import FastAPI, HTTPException, UploadFile, File, Form
-import httpx
+from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from app.api.router.transcription import router as transcription_router
+from app.api.router.auth import router as auth_router
 
-from app.core.config import settings
-
-app = FastAPI()
+from app.db.pool import create_pool
 
 
-@app.post("/api/v1/transcribe")
-async def transcribe(
-    model_id: str = Form(...),
-    file: UploadFile = File(...),
-):
-    if model_id != "khaya-ai-v1":
-        raise HTTPException(status_code=400, detail="Unsupported model_id")
 
-    url = "https://translation-api.ghananlp.org/asr/v1/transcribe?language=tw"
-    audio_bytes = await file.read()
 
-    headers = {
-        "Ocp-Apim-Subscription-Key": settings.ASR_API_KEY,
-        "Content-Type": "audio/mpeg",
-    }
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.pool = await create_pool() 
+    yield
+    await app.state.pool.close()
 
-    async with httpx.AsyncClient() as client:
-        response = await client.post(url, content=audio_bytes, headers=headers)
+app = FastAPI(lifespan=lifespan)
 
-    if response.status_code != 200:
-        raise HTTPException(status_code=500, detail=response.text)
 
-    return response.json()
+app.include_router(transcription_router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/api/v1")
