@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Response, Cookie
 from app.schemas.auth import LoginRequest, UserCreate
 from app.services.auth_service.index import AuthService
 from app.api.dependencies import get_auth_service
+from typing import Optional
 
 router = APIRouter()
 
@@ -31,3 +32,23 @@ async def signup(
 
 
     return {"user": result}
+
+@router.post("/logout")
+async def logout(
+    response: Response,
+    refresh_token: Optional[str] = Cookie(None),
+    service: AuthService = Depends(get_auth_service)
+):
+    if not refresh_token:
+        return {"message": "Successfully logged out"}
+    
+    await service.Logout(refresh_token)
+    
+    response.delete_cookie(
+        key="refresh_token",
+        httponly=True,
+        secure=True,   # set False only in local dev
+        samesite="lax"
+    )
+    
+    return {"message": "Successfully logged out"}
