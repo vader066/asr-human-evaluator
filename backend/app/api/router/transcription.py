@@ -1,6 +1,8 @@
-from fastapi import APIRouter, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
 from app.core.config import settings
 import httpx
+from app.api.dependencies import getCurrentUser
+from app.schemas.auth import UserContext
 
 router = APIRouter()
 
@@ -8,9 +10,12 @@ router = APIRouter()
 async def transcribe(
     model_id: str = Form(...),
     file: UploadFile = File(...),
+    user: UserContext = Depends(getCurrentUser)
 ):
     if model_id != "khaya-ai-v1":
         raise HTTPException(status_code=400, detail="Unsupported model_id")
+    
+    print(f"Received transcription request from user {user.id} for model {model_id} with file {file.filename}")
 
     url = "https://translation-api.ghananlp.org/asr/v1/transcribe?language=tw"
     audio_bytes = await file.read()

@@ -9,8 +9,15 @@ class UserRole(str, Enum):
     ADMIN = "admin"
     EVALUATOR = "evaluator"
 
+class UserContext(BaseModel):
+    id: UUID
+    role: UserRole
+    email: EmailStr
 
-class User(BaseModel):
+    class Config:
+        from_attributes = True
+
+class User(UserContext):
     id: UUID
     role: UserRole
     first_name: str
@@ -18,9 +25,6 @@ class User(BaseModel):
     email: EmailStr
     created_at: datetime
     updated_at: datetime
-
-    class Config:
-        from_attributes = True
 
 class UserCreate(BaseModel):
     role: UserRole
