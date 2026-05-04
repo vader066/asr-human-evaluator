@@ -50,6 +50,7 @@ request: email, password
 ### Logout:
 
 - Request (no body)
+- Get refresh token from cookie
 - decode refreshToken for user data
 - verify refreshToken
 - update user's refresh session revoked_at
