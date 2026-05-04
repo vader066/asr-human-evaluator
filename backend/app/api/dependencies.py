@@ -4,7 +4,7 @@ from typing import Any, cast
 from uuid import UUID
 from app.db.deps import get_connection
 from app.schemas.auth import UserContext, UserRole
-from app.utils.errors import AuthorizationError
+from app.utils.errors import AuthorizationError, AuthenticationError
 from app.repositories.user import UserRepository
 from app.repositories.auth import AuthRepository
 from app.services.user_service.index import UserService
@@ -56,7 +56,7 @@ async def getCurrentUser(request: Request, service: AuthService = Depends(get_au
     # If missing or expired, check if has refresh cookie
     refresh_token = request.cookies.get("refresh_token")
     if not refresh_token:
-        raise AuthorizationError("Unauthorized")
+        raise AuthenticationError("Unauthorized")
 
     # Attempt refresh
     try:
@@ -65,8 +65,8 @@ async def getCurrentUser(request: Request, service: AuthService = Depends(get_au
         payload = jwt.decode(login_response.access_token, ACCESS_SECRET, algorithms=[ALGORITHM])
         return getContextUserFromToken(payload)
     except Exception:
-        raise AuthorizationError("Unauthorized")
-    
+        raise AuthenticationError("Unauthorized")
+
 def getContextUserFromToken(payload: dict[str, Any]) -> UserContext:
     user_id = UUID(payload.get("sub"))
     role = str(payload.get("role"))
