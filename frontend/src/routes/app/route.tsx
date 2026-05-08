@@ -1,20 +1,19 @@
+import { Navbar } from '#/components/Navbar'
+import { useAuthData } from '#/hooks/auth'
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/app')({
-  beforeLoad: async ({ context }) => {
-    if (!context.user) {
-      throw redirect({ to: '/login' })
-    }
-    return {
-      user: context.user,
-    }
-  },
   component: AppLayoutComponent,
 })
 
 function AppLayoutComponent() {
+  const { user } = useAuthData()
+  if (!user) {
+    redirect({ to: '/login' })
+  }
   return (
     <div>
+      <Navbar />
       <Outlet />
     </div>
   )
