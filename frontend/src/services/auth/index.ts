@@ -1,8 +1,8 @@
 import {
   AuthError,
-  type LoginCredentials,
   type LoginResponse,
   type User,
+  type UserCreate,
 } from '#/types/auth'
 
 import api from './client'
@@ -12,9 +12,12 @@ export const AuthService = {
     return localStorage.getItem('access_token')
   },
 
-  async login(credentials: LoginCredentials): Promise<LoginResponse> {
+  async login(email: string, password: string): Promise<LoginResponse> {
     try {
-      const response = await api.post<LoginResponse>('/login', credentials)
+      const response = await api.post<LoginResponse>('/login', {
+        email,
+        password,
+      })
       const token = response.data.access_token
       localStorage.setItem('access_token', token)
       const user: User = response.data.user
@@ -25,6 +28,24 @@ export const AuthService = {
     } catch (error: any) {
       const serverMessage =
         error.response?.data?.message ?? error.message ?? 'Login failed'
+      const serverStatus = error.response?.status ?? 500
+      throw new AuthError(serverMessage, serverStatus, error)
+    }
+  },
+
+  async signup(userData: UserCreate): Promise<LoginResponse> {
+    try {
+      const response = await api.post<LoginResponse>('/signup', userData)
+      const token = response.data.access_token
+      localStorage.setItem('access_token', token)
+      const user: User = response.data.user
+
+      localStorage.setItem('user_data', JSON.stringify(user))
+
+      return response.data
+    } catch (error: any) {
+      const serverMessage =
+        error.response?.data?.message ?? error.message ?? 'Signup failed'
       const serverStatus = error.response?.status ?? 500
       throw new AuthError(serverMessage, serverStatus, error)
     }

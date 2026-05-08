@@ -88,7 +88,7 @@ export function AuthProvider({ children }: { children?: React.ReactNode }) {
     try {
       setIsLoading(true)
       setError(null)
-      const response = await AuthService.login({ email, password })
+      const response = await AuthService.login(email, password)
       setUser(response.user)
       setAuthToken(AuthService.getToken())
     } catch (error: any) {

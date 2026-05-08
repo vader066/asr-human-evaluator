@@ -20,6 +20,14 @@ export interface LoginCredentials {
   password: string
 }
 
+export interface UserCreate {
+  role: UserRole
+  first_name: string
+  last_name: string
+  email: string
+  password: string
+}
+
 export class AuthError extends Error {
   status: number
   originalError?: unknown
