@@ -112,7 +112,8 @@ class AuthService:
 
             return LoginResponse(
                 access_token=accessToken,
-                refresh_token=refreshToken
+                refresh_token=refreshToken,
+                user=user
             )
 
         except Exception as e:
