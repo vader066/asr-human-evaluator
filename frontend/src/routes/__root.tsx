@@ -14,12 +14,10 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
-import { Navbar } from '#/components/Navbar'
-import type { User } from '#/types/auth'
+import { AuthProvider } from '#/providers/auth-provider'
 
 interface MyRouterContext {
   queryClient: QueryClient
-  user: User | null
 }
 
 const THEME_INIT_SCRIPT = `(function(){try{var stored=window.localStorage.getItem('theme');var mode=(stored==='light'||stored==='dark'||stored==='auto')?stored:'auto';var prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;var resolved=mode==='auto'?(prefersDark?'dark':'light'):mode;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);if(mode==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',mode)}root.style.colorScheme=resolved;}catch(e){}})();`
@@ -57,10 +55,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body className="font-sans antialiased wrap-anywhere">
         <TanStackQueryProvider>
-          <div className="relative flex w-full flex-col text-[#230c33]">
-            <Navbar />
-            {children}
-          </div>
+          <AuthProvider>
+            <div className="relative flex w-full flex-col text-[#230c33]">
+              {children}
+            </div>
+          </AuthProvider>
           <TanStackDevtools
             config={{
               position: 'bottom-right',
