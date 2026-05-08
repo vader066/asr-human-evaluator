@@ -21,7 +21,7 @@ async def login(
         samesite="lax"
     )
 
-    return {"access_token": result.access_token}
+    return {"access_token": result.access_token, "user": result.user.last_name}
 
 @router.post("/signup")
 async def signup(

@@ -18,11 +18,11 @@ class UserContext(BaseModel):
         from_attributes = True
 
 class User(UserContext):
-    id: UUID
-    role: UserRole
+    # id: UUID
+    # role: UserRole
     first_name: str
     last_name: str
-    email: EmailStr
+    # email: EmailStr
     created_at: datetime
     updated_at: datetime
 
