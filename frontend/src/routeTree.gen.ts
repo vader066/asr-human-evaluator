@@ -11,8 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TutorialRouteImport } from './routes/tutorial'
 import { Route as SamplesRouteImport } from './routes/samples'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as LiveRecordRouteImport } from './routes/live-record'
+import { Route as AppRouteRouteImport } from './routes/app/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppTutorialRouteImport } from './routes/app/tutorial'
+import { Route as AppSamplesRouteImport } from './routes/app/samples'
+import { Route as AppLiveRecordRouteImport } from './routes/app/live-record'
 
 const TutorialRoute = TutorialRouteImport.update({
   id: '/tutorial',
@@ -24,9 +29,19 @@ const SamplesRoute = SamplesRouteImport.update({
   path: '/samples',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LiveRecordRoute = LiveRecordRouteImport.update({
   id: '/live-record',
   path: '/live-record',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRouteRoute = AppRouteRouteImport.update({
+  id: '/app',
+  path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -34,37 +49,97 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppTutorialRoute = AppTutorialRouteImport.update({
+  id: '/tutorial',
+  path: '/tutorial',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppSamplesRoute = AppSamplesRouteImport.update({
+  id: '/samples',
+  path: '/samples',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppLiveRecordRoute = AppLiveRecordRouteImport.update({
+  id: '/live-record',
+  path: '/live-record',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/app': typeof AppRouteRouteWithChildren
   '/live-record': typeof LiveRecordRoute
+  '/login': typeof LoginRoute
   '/samples': typeof SamplesRoute
   '/tutorial': typeof TutorialRoute
+  '/app/live-record': typeof AppLiveRecordRoute
+  '/app/samples': typeof AppSamplesRoute
+  '/app/tutorial': typeof AppTutorialRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/app': typeof AppRouteRouteWithChildren
   '/live-record': typeof LiveRecordRoute
+  '/login': typeof LoginRoute
   '/samples': typeof SamplesRoute
   '/tutorial': typeof TutorialRoute
+  '/app/live-record': typeof AppLiveRecordRoute
+  '/app/samples': typeof AppSamplesRoute
+  '/app/tutorial': typeof AppTutorialRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/app': typeof AppRouteRouteWithChildren
   '/live-record': typeof LiveRecordRoute
+  '/login': typeof LoginRoute
   '/samples': typeof SamplesRoute
   '/tutorial': typeof TutorialRoute
+  '/app/live-record': typeof AppLiveRecordRoute
+  '/app/samples': typeof AppSamplesRoute
+  '/app/tutorial': typeof AppTutorialRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/live-record' | '/samples' | '/tutorial'
+  fullPaths:
+    | '/'
+    | '/app'
+    | '/live-record'
+    | '/login'
+    | '/samples'
+    | '/tutorial'
+    | '/app/live-record'
+    | '/app/samples'
+    | '/app/tutorial'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/live-record' | '/samples' | '/tutorial'
-  id: '__root__' | '/' | '/live-record' | '/samples' | '/tutorial'
+  to:
+    | '/'
+    | '/app'
+    | '/live-record'
+    | '/login'
+    | '/samples'
+    | '/tutorial'
+    | '/app/live-record'
+    | '/app/samples'
+    | '/app/tutorial'
+  id:
+    | '__root__'
+    | '/'
+    | '/app'
+    | '/live-record'
+    | '/login'
+    | '/samples'
+    | '/tutorial'
+    | '/app/live-record'
+    | '/app/samples'
+    | '/app/tutorial'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRouteRoute: typeof AppRouteRouteWithChildren
   LiveRecordRoute: typeof LiveRecordRoute
+  LoginRoute: typeof LoginRoute
   SamplesRoute: typeof SamplesRoute
   TutorialRoute: typeof TutorialRoute
 }
@@ -85,11 +160,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SamplesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/live-record': {
       id: '/live-record'
       path: '/live-record'
       fullPath: '/live-record'
       preLoaderRoute: typeof LiveRecordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -99,12 +188,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/tutorial': {
+      id: '/app/tutorial'
+      path: '/tutorial'
+      fullPath: '/app/tutorial'
+      preLoaderRoute: typeof AppTutorialRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/samples': {
+      id: '/app/samples'
+      path: '/samples'
+      fullPath: '/app/samples'
+      preLoaderRoute: typeof AppSamplesRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/live-record': {
+      id: '/app/live-record'
+      path: '/live-record'
+      fullPath: '/app/live-record'
+      preLoaderRoute: typeof AppLiveRecordRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
   }
 }
 
+interface AppRouteRouteChildren {
+  AppLiveRecordRoute: typeof AppLiveRecordRoute
+  AppSamplesRoute: typeof AppSamplesRoute
+  AppTutorialRoute: typeof AppTutorialRoute
+}
+
+const AppRouteRouteChildren: AppRouteRouteChildren = {
+  AppLiveRecordRoute: AppLiveRecordRoute,
+  AppSamplesRoute: AppSamplesRoute,
+  AppTutorialRoute: AppTutorialRoute,
+}
+
+const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
+  AppRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRouteRoute: AppRouteRouteWithChildren,
   LiveRecordRoute: LiveRecordRoute,
+  LoginRoute: LoginRoute,
   SamplesRoute: SamplesRoute,
   TutorialRoute: TutorialRoute,
 }

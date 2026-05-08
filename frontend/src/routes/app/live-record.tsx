@@ -10,7 +10,7 @@ import { Microphone, Refresh2, Send2 } from 'iconsax-reactjs'
 import { useState, useRef } from 'react'
 import { toast } from 'sonner'
 
-export const Route = createFileRoute('/live-record')({
+export const Route = createFileRoute('/app/live-record')({
   component: RouteComponent,
 })
 
