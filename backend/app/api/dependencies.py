@@ -31,41 +31,25 @@ async def getCurrentUser(request: Request, service: AuthService = Depends(get_au
     Auth middleware that implements the following logic:
     - Require access token in header as bearer
     - If present validate access token
-    - Unauthorize only if token invalid
-    - If missing or expired check if has refresh cookie
-    - If no cookie respond unauthorized
-    - If has refresh cookie attempt refresh
-    - if refresh fails respond unauthorized
+    - Return 401 if token is missing or invalid
     - after auth provide user data for all services
     """
     token = request.headers.get("Authorization")
 
-    # If present validate access token
-    if token:
-        try:
-            token = token.replace("Bearer ", "")
-            payload = jwt.decode(token, settings.ACCESS_TOKEN_SECRET, algorithms=[ALGORITHM])
-            return getContextUserFromToken(payload)
-
-        except jwt.ExpiredSignatureError:
-            # Token expired, check for refresh cookie
-            pass
-        except jwt.InvalidTokenError:
-            raise AuthorizationError("Invalid access token")
-
-    # If missing or expired, check if has refresh cookie
-    refresh_token = request.cookies.get("refresh_token")
-    if not refresh_token:
-        raise AuthenticationError("Unauthorized")
-
-    # Attempt refresh
+    # If missing, return unauthorized
+    if not token:
+        raise AuthenticationError("Missing access token")
+    
+    # Validate access token
     try:
-        login_response = await service.Refresh(refresh_token)
-        # Decode the new access token to get user data
-        payload = jwt.decode(login_response.access_token, settings.ACCESS_TOKEN_SECRET, algorithms=[ALGORITHM])
+        token = token.replace("Bearer ", "")
+        payload = jwt.decode(token, settings.ACCESS_TOKEN_SECRET, algorithms=[ALGORITHM])
         return getContextUserFromToken(payload)
-    except Exception:
-        raise AuthenticationError("Unauthorized")
+
+    except jwt.ExpiredSignatureError:
+        raise AuthenticationError("Access token expired")
+    except jwt.InvalidTokenError:
+        raise AuthorizationError("Invalid access token")
 
 def getContextUserFromToken(payload: dict[str, Any]) -> UserContext:
     user_id = UUID(payload.get("sub"))
