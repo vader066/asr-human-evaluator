@@ -170,7 +170,8 @@ class AuthService:
 
             return LoginResponse(
                 access_token=accessToken,
-                refresh_token=newRefreshToken
+                refresh_token=newRefreshToken,
+                user=user
             )
 
         except (jwt.InvalidTokenError, ValueError) as e:
