@@ -33,6 +33,26 @@ async def signup(
 
     return {"user": result}
 
+@router.post("/refresh")
+async def refresh(
+    response: Response,
+    refresh_token: Optional[str] = Cookie(None),
+    service: AuthService = Depends(get_auth_service)
+):
+    if not refresh_token:
+        return {"error": "No refresh token provided"}, 401
+    
+    result = await service.Refresh(refresh_token)
+    response.set_cookie(
+        key="refresh_token",
+        value=result.refresh_token,
+        httponly=True,
+        secure=True,   # set False only in local dev
+        samesite="lax"
+    )
+    
+    return {"access_token": result.access_token}
+
 @router.post("/logout")
 async def logout(
     response: Response,
