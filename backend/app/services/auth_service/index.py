@@ -8,10 +8,9 @@ from app.repositories.auth import AuthRepository
 from app.services.user_service.index import UserService
 from app.schemas.auth import LoginResponse, UserCreate, User, UserAuth, RefreshSession
 from app.utils.errors import DBError, NotFoundError, AuthenticationError
+from app.core.config import settings
 
-ACCESS_SECRET = "your_access_secret"
-ALGORITHM = "HS256"
-REFRESH_SECRET = "your_refresh_secret"
+ALGORITHM = settings.ALGORITHM
 #utils
 def hash_password(password: str) -> str:
     salt = bcrypt.gensalt()
@@ -32,7 +31,7 @@ def generate_access_token(user: User, expires_in: int = 300) -> str:
         "exp": datetime.now() + timedelta(seconds=expires_in),
     }
 
-    return jwt.encode(payload, ACCESS_SECRET, algorithm=ALGORITHM)
+    return jwt.encode(payload, settings.ACCESS_TOKEN_SECRET, algorithm=ALGORITHM)
 
 def generate_refresh_token(jti: str, user: User, expires_in_days: int = 30) -> str:
     payload: dict[str, Any] = {
@@ -44,7 +43,7 @@ def generate_refresh_token(jti: str, user: User, expires_in_days: int = 30) -> s
         "exp": datetime.now() + timedelta(days=expires_in_days),
     }
 
-    return jwt.encode(payload, REFRESH_SECRET, algorithm=ALGORITHM)
+    return jwt.encode(payload, settings.REFRESH_TOKEN_SECRET, algorithm=ALGORITHM)
 
 
 class AuthService:
@@ -122,7 +121,7 @@ class AuthService:
     async def Refresh(self, refreshToken: str) -> LoginResponse:
         try:
             # Decode refresh token for user data
-            payload = jwt.decode(refreshToken, REFRESH_SECRET, algorithms=[ALGORITHM])
+            payload = jwt.decode(refreshToken, settings.REFRESH_TOKEN_SECRET, algorithms=[ALGORITHM])
             user_id = UUID(payload.get("sub"))
             jti = str(payload.get("jti"))
 
@@ -181,7 +180,7 @@ class AuthService:
     async def Logout(self, refreshToken: str) -> None:
         try:
             # Decode refresh token for user data
-            payload = jwt.decode(refreshToken, REFRESH_SECRET, algorithms=[ALGORITHM])
+            payload = jwt.decode(refreshToken, settings.REFRESH_TOKEN_SECRET, algorithms=[ALGORITHM])
             jti = str(payload.get("jti"))
 
             # Get refresh session from db

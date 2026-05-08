@@ -9,6 +9,7 @@ from app.repositories.user import UserRepository
 from app.repositories.auth import AuthRepository
 from app.services.user_service.index import UserService
 from app.services.auth_service.index import AuthService
+from app.core.config import settings
 import asyncpg
 
 async def get_user_service(conn: asyncpg.Connection = Depends(get_connection)) -> UserService:
@@ -22,8 +23,7 @@ async def get_auth_service(conn: asyncpg.Connection = Depends(get_connection)) -
     return AuthService(auth_repo, user_service)
 
 # wire up the environment variables later !!!!!!!!!!!!!!!!
-ACCESS_SECRET = "your_access_secret"
-ALGORITHM = "HS256"
+ALGORITHM = settings.ALGORITHM
 
 
 async def getCurrentUser(request: Request, service: AuthService = Depends(get_auth_service)) -> UserContext:
@@ -44,7 +44,7 @@ async def getCurrentUser(request: Request, service: AuthService = Depends(get_au
     if token:
         try:
             token = token.replace("Bearer ", "")
-            payload = jwt.decode(token, ACCESS_SECRET, algorithms=[ALGORITHM])
+            payload = jwt.decode(token, settings.ACCESS_TOKEN_SECRET, algorithms=[ALGORITHM])
             return getContextUserFromToken(payload)
 
         except jwt.ExpiredSignatureError:
@@ -62,7 +62,7 @@ async def getCurrentUser(request: Request, service: AuthService = Depends(get_au
     try:
         login_response = await service.Refresh(refresh_token)
         # Decode the new access token to get user data
-        payload = jwt.decode(login_response.access_token, ACCESS_SECRET, algorithms=[ALGORITHM])
+        payload = jwt.decode(login_response.access_token, settings.ACCESS_TOKEN_SECRET, algorithms=[ALGORITHM])
         return getContextUserFromToken(payload)
     except Exception:
         raise AuthenticationError("Unauthorized")
