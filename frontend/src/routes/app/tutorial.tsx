@@ -6,8 +6,7 @@ import { ArrowLeft2, ArrowRight2, Refresh2 } from 'iconsax-reactjs'
 import Confetti from 'react-confetti'
 import { cn } from '#/lib/utils'
 import type { Token } from '#/types'
-
-export const Route = createFileRoute('/tutorial')({
+export const Route = createFileRoute('/app/tutorial')({
   component: RouteComponent,
 })
 
