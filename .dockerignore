@@ -1,5 +1,12 @@
-node_modules
-dist
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+backend/venv
+backend/.venv
+frontend/node_modules
+frontend/dist
+frontend_v2/node_modules
+frontend_v2/dist
 .git
-.env*
-*.md
+.gitignore
+.DS_Store
