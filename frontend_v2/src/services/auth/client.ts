@@ -11,7 +11,6 @@ const api = axios.create({
   baseURL: env.VITE_BACKEND_URL,
   withCredentials: true,
   headers: {
-    'Content-Type': 'application/json',
     Accept: 'application/json',
   },
   paramsSerializer: {
@@ -34,7 +33,7 @@ function stripQuery(url: string) {
 }
 
 function setupApiInterceptors(apiInstance: AxiosInstance = api) {
-  const publicEndpoints = ['/login', '/logout', '/refresh']
+  const publicEndpoints = ['/login', '/logout', '/refresh', '/signup']
   /*
    * Request interceptor to add auth token to headers for protected endpoints
    */
