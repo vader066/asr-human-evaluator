@@ -6,8 +6,7 @@ import { ArrowLeft2, ArrowRight2, Refresh2 } from 'iconsax-reactjs'
 import Confetti from 'react-confetti'
 import { cn } from '#/lib/utils'
 import type { Token } from '#/types'
-
-export const Route = createFileRoute('/tutorial')({
+export const Route = createFileRoute('/app/tutorial')({
   component: RouteComponent,
 })
 
@@ -128,7 +127,7 @@ function RouteComponent() {
 
         <div className="flex justify-center gap-4 flex-wrap px-6 mb-8">
           <button
-            onClick={() => (window.location.href = '/live-record')}
+            onClick={() => (window.location.href = '/app/live-record')}
             className="px-8 py-3 bg-[#4fb8b2] hover:bg-[#328f97] text-white font-semibold rounded-2xl transition-all shadow-lg hover:shadow-xl"
           >
             Start Evaluating

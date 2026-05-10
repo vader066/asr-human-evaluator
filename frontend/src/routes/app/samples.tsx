@@ -11,7 +11,7 @@ import { Send2 } from 'iconsax-reactjs'
 import { useRef } from 'react'
 import { toast } from 'sonner'
 
-export const Route = createFileRoute('/samples')({
+export const Route = createFileRoute('/app/samples')({
   component: RouteComponent,
 })
 

@@ -7,17 +7,17 @@ export function Navbar() {
   const tabs = [
     {
       lable: 'Samples',
-      href: '/samples',
+      href: '/app/samples',
       icon: <Headphone size={16} variant="Broken" />,
     },
     {
       lable: 'Record',
-      href: '/live-record',
+      href: '/app/live-record',
       icon: <Microphone size={16} variant="Broken" />,
     },
     {
       lable: 'Tutorial',
-      href: '/tutorial',
+      href: '/app/tutorial',
       icon: <Teacher size={16} variant="Broken" />,
     },
   ]
