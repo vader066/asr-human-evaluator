@@ -1,25 +1,26 @@
-import { Outlet, createRootRoute } from '@tanstack/react-router'
+import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
+import type { QueryClient } from '@tanstack/react-query'
 
 import '../styles.css'
-import { AuthProvider } from '#/providers/auth-provider'
 import { Toaster } from 'sonner'
+import type { AuthContextType } from '#/providers/auth-provider'
 
-export const Route = createRootRoute({
+interface MyRouterContext {
+  queryClient: QueryClient
+  auth: AuthContextType
+}
+
+export const Route = createRootRouteWithContext<MyRouterContext>()({
   component: RootComponent,
 })
-
-// Where does sonner go??!!!
 
 function RootComponent() {
   return (
     <>
-      <AuthProvider>
-        <Outlet />
-      </AuthProvider>
+      <Outlet />
       <Toaster />
-
       <TanStackDevtools
         config={{
           position: 'bottom-right',
