@@ -4,7 +4,6 @@ import {
 } from '#/components/RecordingList'
 import { InfinitySpinner } from '#/components/spinner'
 import { WithWallpaper } from '#/components/WallpaperBackground'
-import { useAuthData } from '#/hooks/auth'
 import { useGetPreRecordings } from '#/hooks/usePreRecordings'
 import { downloadResultAsJSON, tokensToASRResult } from '#/services/asr'
 import { createFileRoute } from '@tanstack/react-router'
@@ -18,7 +17,6 @@ export const Route = createFileRoute('/app/samples')({
 
 function RouteComponent() {
   const { isLoading, error, data } = useGetPreRecordings()
-  const { user } = useAuthData()
   const recordingListRef = useRef<RecordingListRef>(null)
 
   const handleSubmit = () => {
@@ -71,8 +69,6 @@ function RouteComponent() {
         </div>
       )}
       {error && <div className="text-red-500">Error: {error}</div>}
-
-      <div>{user?.first_name}</div>
 
       {data && (
         <div className="flex flex-col w-[90%] md:w-[80%] lg:w-[60%] max-w-212.5 gap-6">
