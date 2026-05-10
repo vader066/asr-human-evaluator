@@ -10,6 +10,7 @@ import {
   useImperativeHandle,
 } from 'react'
 import { ArrowDown2, Back, Edit2, Trash } from 'iconsax-reactjs'
+import type { Token } from '#/types'
 
 function tokenize(fullText: string): Token[] {
   let counter = 0
