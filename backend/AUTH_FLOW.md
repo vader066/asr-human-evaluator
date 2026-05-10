@@ -1,13 +1,13 @@
-# AUTH FLOW
+# AUTH FLOW V2
 
 ### Create User:
 
 request: email, password, ... userdata
 
 - Add user to users table
-
 - hash password
 - add id and hash to user_auth table
+- return user object
 
 ### Login:
 
@@ -20,40 +20,46 @@ request: email, password
 - generate refresh token with user data
 - hash refresh token
 - store refresh session in db
-- respond with access token in body and refresh token as httpOnly cookie
+- respond with access token in body, refresh token as httpOnly cookie, and user object
 
-### Refresh(not and endpoint):
+### Refresh (Dedicated Endpoint):
 
+- request: no body (refresh token in httpOnly cookie)
 - get refresh token from httpOnly cookie
 - decode refresh token for user data
-- get refresh session from db by session's id and verify (for expiry, revokation and matching hash)
+- get refresh session from db by session's id and verify (for expiry, revocation and matching hash)
 - generate new access token with user data
 - generate new refresh token with user data
 - hash new refresh token
 - revoke old session
 - add new refresh session
-- respond with new access token in authorization header and new refresh token as new httpOnly cookie
+- respond with new access token in response body and new refresh token as new httpOnly cookie
 
-(`Remember to let client intercept response headers and update access tokens when header is present `)
+### Auth Middleware:
 
-### Auth middleware:
-
-- Require access token in header as bearer
-- If present validate access token
-- Unauthorize only if token invalid
-- If missing or expired check if has refresh cookie
-- If no cookie respond unauthorized
-- If has refresh cookie attempt refresh
-- if refresh fails respond unauthorized
-- after auth provide user data for all services
+- Require access token in header as bearer token
+- If missing or invalid, return 401 Unauthorized
+- If valid, extract user data from token payload and provide to services
+- Note: Middleware does NOT automatically refresh - client must call `/refresh` endpoint
 
 ### Logout:
 
-- Request (no body)
+- request: no body (refresh token in httpOnly cookie)
 - Get refresh token from cookie
 - decode refreshToken for user data
 - verify refreshToken
 - update user's refresh session revoked_at
+- delete refresh_token cookie
+- respond with success message
+
+### Client Responsibilities:
+
+- Store access token and refresh token (refresh in httpOnly cookie)
+- Include access token in Authorization header for requests: `Bearer <access_token>`
+- When receiving 401 Unauthorized:
+  - Call `/refresh` endpoint to get new access token
+  - Retry original request with new access token
+- On logout, clear local access token and call `/logout` endpoint
 
 ### Libraries:
 

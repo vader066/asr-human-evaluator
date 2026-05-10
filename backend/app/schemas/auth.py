@@ -1,11 +1,11 @@
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from uuid import UUID
 from typing import Optional
 from pydantic import BaseModel, EmailStr
 
 
-class UserRole(str, Enum):
+class UserRole(StrEnum):
     ADMIN = "admin"
     EVALUATOR = "evaluator"
 
@@ -18,11 +18,11 @@ class UserContext(BaseModel):
         from_attributes = True
 
 class User(UserContext):
-    id: UUID
-    role: UserRole
+    # id: UUID
+    # role: UserRole
     first_name: str
     last_name: str
-    email: EmailStr
+    # email: EmailStr
     created_at: datetime
     updated_at: datetime
 
@@ -45,6 +45,7 @@ class UserAuth(BaseModel):
 class LoginResponse(BaseModel):
     access_token: str 
     refresh_token: str
+    user: User
 
     class Config:
         from_attributes = True

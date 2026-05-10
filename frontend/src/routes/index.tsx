@@ -4,7 +4,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 export const Route = createFileRoute('/')({
   component: App,
   beforeLoad: () => {
-    throw redirect({ to: '/samples' })
+    throw redirect({ to: '/app/samples' })
   },
 })
 

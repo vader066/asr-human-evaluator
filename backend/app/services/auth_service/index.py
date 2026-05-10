@@ -3,7 +3,7 @@ from typing import Any
 import hashlib
 import jwt
 from uuid import uuid4, UUID
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from app.repositories.auth import AuthRepository
 from app.services.user_service.index import UserService
 from app.schemas.auth import LoginResponse, UserCreate, User, UserAuth, RefreshSession
@@ -28,7 +28,7 @@ def generate_access_token(user: User, expires_in: int = 300) -> str:
         "sub": str(user.id),
         "role": str(user.role),
         "email": str(user.email),
-        "exp": datetime.now() + timedelta(seconds=expires_in),
+        "exp": datetime.now(timezone.utc) + timedelta(seconds=expires_in),
     }
 
     return jwt.encode(payload, settings.ACCESS_TOKEN_SECRET, algorithm=ALGORITHM)
@@ -40,7 +40,7 @@ def generate_refresh_token(jti: str, user: User, expires_in_days: int = 30) -> s
         "role": str(user.role),
         "email": str(user.email),
         "type": "refresh",
-        "exp": datetime.now() + timedelta(days=expires_in_days),
+        "exp": datetime.now(timezone.utc) + timedelta(days=expires_in_days),
     }
 
     return jwt.encode(payload, settings.REFRESH_TOKEN_SECRET, algorithm=ALGORITHM)
@@ -103,16 +103,17 @@ class AuthService:
                 id=jti,
                 user_id=user.id,
                 token_hash=hashedRefreshToken,
-                expires_at=datetime.now() + timedelta(days=30),
+                expires_at=datetime.now(timezone.utc) + timedelta(days=30),
                 revoked_at=None,
-                created_at=datetime.now(),
-                updated_at=datetime.now()
+                created_at=datetime.now(timezone.utc),
+                updated_at=datetime.now(timezone.utc)
             )
             await self.repo.addRefreshSession(refreshSession)
 
             return LoginResponse(
                 access_token=accessToken,
-                refresh_token=refreshToken
+                refresh_token=refreshToken,
+                user=user
             )
 
         except Exception as e:
@@ -134,7 +135,7 @@ class AuthService:
             if refreshSession.revoked_at is not None:
                 raise AuthenticationError("Refresh token has been revoked")
 
-            if refreshSession.expires_at < datetime.now():
+            if refreshSession.expires_at < datetime.now(timezone.utc):
                 raise AuthenticationError("Refresh token has expired")
 
             # Verify token hash matches
@@ -160,16 +161,17 @@ class AuthService:
                 id=newjti,
                 user_id=user.id,
                 token_hash=hashedNewRefreshToken,
-                expires_at=datetime.now() + timedelta(days=30),
+                expires_at=datetime.now(timezone.utc) + timedelta(days=30),
                 revoked_at=None,
-                created_at=datetime.now(),
-                updated_at=datetime.now()
+                created_at=datetime.now(timezone.utc),
+                updated_at=datetime.now(timezone.utc)
             )
             await self.repo.addRefreshSession(newRefreshSession)
 
             return LoginResponse(
                 access_token=accessToken,
-                refresh_token=newRefreshToken
+                refresh_token=newRefreshToken,
+                user=user
             )
 
         except (jwt.InvalidTokenError, ValueError) as e:
