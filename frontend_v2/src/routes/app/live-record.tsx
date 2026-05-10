@@ -3,7 +3,7 @@ import { AudioRecorder } from '#/components/sound-recorder'
 import { InfinitySpinner } from '#/components/spinner'
 import { WithWallpaper } from '#/components/WallpaperBackground'
 import { cn } from '@/lib/utils'
-import { transcribeAudio } from '#/services/live-recording'
+import { recordingService } from '#/services/live-recording'
 import { downloadResultAsJSON, tokensToASRResult } from '#/services/asr'
 import { createFileRoute } from '@tanstack/react-router'
 import { Microphone, Refresh2, Send2 } from 'iconsax-reactjs'
@@ -25,7 +25,7 @@ function RouteComponent() {
   const handleSend = async (blobUrl: string) => {
     try {
       setIsLoading(true)
-      const apiData = await transcribeAudio(blobUrl)
+      const apiData = await recordingService.transcribeAudio(blobUrl)
       // Strip surrounding quotes from the response
       const text = apiData.data.replace(/^"|"$/g, '')
       setFullText(text)
