@@ -1,7 +1,8 @@
 import { useAuth } from '#/providers/auth-provider'
 
 export function useAuthData() {
-  const { user, login, logout, isLoading, error, refreshAuth } = useAuth()
+  const { user, login, logout, isLoading, error, refreshAuth, authToken } =
+    useAuth()
 
   return {
     user,
@@ -10,5 +11,6 @@ export function useAuthData() {
     refreshAuth,
     isLoading,
     error,
+    authToken,
   }
 }

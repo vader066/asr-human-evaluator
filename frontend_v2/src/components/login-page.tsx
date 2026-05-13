@@ -7,10 +7,11 @@ import { LogIn, Loader } from 'lucide-react'
 import { toast } from 'sonner'
 import { FormInput } from '#/components/form-input'
 import { loginSchema, type LoginFormData } from '#/schemas/auth'
-import { AuthService } from '#/services/auth'
+import { useAuthData } from '#/hooks/auth'
 
 export function LoginPage() {
   const navigate = useNavigate()
+  const { login } = useAuthData()
   const [isLoading, setIsLoading] = useState(false)
   const {
     register,
@@ -24,9 +25,9 @@ export function LoginPage() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       setIsLoading(true)
-      const response = await AuthService.login(data.email, data.password)
+      await login(data.email, data.password)
       toast.success('Login successful!')
-      navigate({ to: '/app' })
+      navigate({ to: '/app/samples' })
     } catch (error) {
       const errorMessage =
         error instanceof Error

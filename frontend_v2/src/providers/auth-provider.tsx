@@ -12,6 +12,8 @@ interface AuthContextProps {
   login: (email: string, password: string) => Promise<void>
 }
 
+export type AuthContextType = AuthContextProps
+
 const AuthContext = createContext<AuthContextProps | undefined>(undefined)
 
 export function useAuth() {
@@ -49,20 +51,30 @@ export function AuthProvider({ children }: { children?: React.ReactNode }) {
   }, [authToken])
 
   useEffect(() => {
+    console.log('[AuthProvider] useEffect running')
     const token = AuthService.getToken()
+    console.log('[AuthProvider] token from storage:', token ? 'YES' : 'NO')
+
     if (!token) {
+      console.log('[AuthProvider] no token, setting isLoading=false')
       setIsLoading(false)
       return
     }
+
+    console.log('[AuthProvider] calling getCurrentUser')
     getCurrentUser()
   }, [])
 
   const getCurrentUser = () => {
     try {
+      console.log('[getCurrentUser] starting')
       const userData = AuthService.getUserData()
+      console.log('[getCurrentUser] userData retrieved:', userData.email)
       setUser(userData)
+      console.log('[getCurrentUser] setUser called')
       setAuthToken(AuthService.getToken())
     } catch (error) {
+      console.log('[getCurrentUser] error:', error)
       if (error instanceof AuthError) {
         setError(error)
       } else {
@@ -70,6 +82,7 @@ export function AuthProvider({ children }: { children?: React.ReactNode }) {
       }
       return null
     } finally {
+      console.log('[getCurrentUser] setting isLoading=false')
       setIsLoading(false)
     }
   }
