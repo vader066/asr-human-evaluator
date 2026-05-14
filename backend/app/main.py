@@ -18,6 +18,27 @@ FRONTEND_DIST = BASE_DIR / "frontend_v2" / "dist"
 async def lifespan(app: FastAPI):
     app.state.pool = await create_pool()
 
+    # Gemma 4 2B original
+    model_orig, tokenizer_orig = FastLanguageModel.from_pretrained(
+        model_name="unsloth/gemma-4-2b-it-bnb-4bit",  # confirm exact name
+        max_seq_length=2048,
+        load_in_4bit=True,
+    )
+    FastLanguageModel.for_inference(model_orig)
+
+    # Gemma 4 2B finetuned (same loading, different weights)
+    model_ft, tokenizer_ft = FastLanguageModel.from_pretrained(
+        model_name="ghananlpcommunity/gemma-4-2b-finetuned",  # their HF path
+        max_seq_length=2048,
+        load_in_4bit=True,
+    )
+    FastLanguageModel.for_inference(model_ft)
+
+    app.state.models = {
+        "gemma_original":  (model_orig, tokenizer_orig),
+        "gemma_finetuned": (model_ft, tokenizer_ft),
+    }
+
     yield
 
     await app.state.pool.close()
