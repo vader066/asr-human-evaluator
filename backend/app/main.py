@@ -4,6 +4,8 @@ from fastapi.responses import FileResponse
 from contextlib import asynccontextmanager
 from pathlib import Path
 from starlette.middleware.base import BaseHTTPMiddleware
+import torch
+from qwen_asr import Qwen3ASRModel
 
 from app.api.router.transcription import router as transcription_router
 from app.api.router.auth import router as auth_router
@@ -18,25 +20,27 @@ FRONTEND_DIST = BASE_DIR / "frontend_v2" / "dist"
 async def lifespan(app: FastAPI):
     app.state.pool = await create_pool()
 
-    # Gemma 4 2B original
-    model_orig, tokenizer_orig = FastLanguageModel.from_pretrained(
-        model_name="unsloth/gemma-4-2b-it-bnb-4bit",  # confirm exact name
-        max_seq_length=2048,
-        load_in_4bit=True,
+    # Qwen 3 ASR 0.6B original
+    model_base = Qwen3ASRModel.from_pretrained(
+        "Qwen/Qwen3-ASR-1.7B",
+        dtype=torch.bfloat16,
+        device_map="cuda:0",
+        max_inference_batch_size=32,
+        max_new_tokens=256,
     )
-    FastLanguageModel.for_inference(model_orig)
 
-    # Gemma 4 2B finetuned (same loading, different weights)
-    model_ft, tokenizer_ft = FastLanguageModel.from_pretrained(
-        model_name="ghananlpcommunity/gemma-4-2b-finetuned",  # their HF path
-        max_seq_length=2048,
-        load_in_4bit=True,
+    # Qwen 3 ASR 0.6B finetuned
+    model_ft = Qwen3ASRModel.from_pretrained(
+        "ghananlpcommunity/qwen3-asr-0.6b-ghana-twi-ewe-dagbani",
+        dtype=torch.bfloat16,
+        device_map="cuda:0",
+        max_inference_batch_size=32,
+        max_new_tokens=256,
     )
-    FastLanguageModel.for_inference(model_ft)
 
     app.state.models = {
-        "gemma_original":  (model_orig, tokenizer_orig),
-        "gemma_finetuned": (model_ft, tokenizer_ft),
+        "base": model_base,
+        "finetuned": model_ft,
     }
 
     yield
@@ -63,7 +67,7 @@ app.include_router(
 
 # SPA FALLBACK MIDDLEWARE
 class SPAFallbackMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request, call_next):
+    async def dispatch(self, request, call_next): # type: ignore
 
         response = await call_next(request)
 

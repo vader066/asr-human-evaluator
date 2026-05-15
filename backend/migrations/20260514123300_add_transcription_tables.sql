@@ -3,7 +3,7 @@
 
 CREATE TABLE IF NOT EXISTS transcriptions (
     id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    model_id       UUID NOT NULL,
+    model_id       VARCHAR(100) NOT NULL,
     audio_file_id  UUID NOT NULL,
     hypothesis_text TEXT NOT NULL,
     created_at     TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
