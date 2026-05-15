@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_SECRET: str
     REFRESH_TOKEN_SECRET: str
     ALGORITHM: str
+    GEMINI_API_KEY: str
 
     class Config:
         env_file = BASE_DIR / ".env"
