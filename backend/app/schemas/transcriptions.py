@@ -2,12 +2,33 @@ from datetime import datetime
 from uuid import UUID
 from pydantic import BaseModel
 
+class TranscriptionCreate(BaseModel):
+    model_id: str
+    audio_file_id: UUID
+    hypothesis_text: str
+
 class Transcription(BaseModel):
     id: UUID
-    model_id: UUID
+    model_id: str
     audio_file_id: UUID
     hypothesis_text: str
     created_at: datetime
+
+class TranscriptionResponse(BaseModel):
+    id: str
+    model: str
+    transcription: str
+    duration_seconds: float
+    audio_file_id: str
+
+class TranscriptionEvalCreate(BaseModel):
+    transcription_id: UUID
+    evaluator_id: UUID
+    reference_text: str
+    reference_word_count: int = 0
+    substitution_count: int = 0
+    deletion_count: int = 0
+    insertion_count: int = 0
 
 class TranscriptionEval(BaseModel):
     id: UUID

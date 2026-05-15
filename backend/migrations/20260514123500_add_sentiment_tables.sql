@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS sentiment_labels (
 CREATE TABLE IF NOT EXISTS sentiment_predictions (
     id                     UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     transcription_id       UUID NOT NULL,
-    model_id               UUID NOT NULL,
+    model_id               VARCHAR(100) NOT NULL,
     predicted_sentiment_id UUID NOT NULL,
     created_at             TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
 
