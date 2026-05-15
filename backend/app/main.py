@@ -9,6 +9,7 @@ from qwen_asr import Qwen3ASRModel
 
 from app.api.router.transcription import router as transcription_router
 from app.api.router.auth import router as auth_router
+from app.api.router.sentiment import router as sentiment_router
 from app.db.pool import create_pool
 from app.api.errors import register_exception_handlers
 
@@ -61,6 +62,10 @@ app.include_router(
 )
 app.include_router(
     auth_router,
+    prefix="/api/v1",
+)
+app.include_router(
+    sentiment_router,
     prefix="/api/v1",
 )
 

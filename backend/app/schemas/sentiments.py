@@ -7,11 +7,16 @@ class SentimentLabels(BaseModel):
     name: str
     description: str
 
+class SentimentPredictionCreate(BaseModel):
+    transcription_id: UUID
+    model_id: str
+    predicted_sentiment_id: UUID #id of the sentiment label predicted by the model
+
 class SentimentPrediction(BaseModel):
     id: UUID
     transcription_id: UUID
-    model_id: UUID
-    predicted_sentiment_id: UUID
+    model_id: str
+    predicted_sentiment_id: UUID #id of the sentiment label predicted by the model
     created_at: datetime
 
 class SentimentEval(BaseModel):
@@ -21,3 +26,9 @@ class SentimentEval(BaseModel):
     is_correct: bool
     actual_sentiment_id: UUID 
     evaluated_at: datetime
+
+class SentimentEvalCreate(BaseModel):
+    prediction_id: UUID
+    evaluator_id: UUID
+    is_correct: bool
+    actual_sentiment_id: UUID 
