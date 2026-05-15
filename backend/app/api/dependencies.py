@@ -2,19 +2,38 @@ import jwt
 from fastapi import Depends, Request
 from typing import Any, cast
 from uuid import UUID
+from pydantic import BaseModel, ConfigDict
 from app.db.deps import get_connection
 from app.schemas.auth import UserContext, UserRole
 from app.utils.errors import AuthorizationError, AuthenticationError
 from app.repositories.user import UserRepository
 from app.repositories.auth import AuthRepository
+from app.repositories.transcriptions import TranscriptionRepository
+from app.repositories.audio import AudioRepository
 from app.services.user_service.index import UserService
 from app.services.auth_service.index import AuthService
+from app.services.transcription_service.index import TranscriptionService
+from app.services.audio_service.index import AudioService
 from app.core.config import settings
 import asyncpg
+
+
+class Models(BaseModel):
+    qwen3_base: Any
+    qwen3_finetuned: Any
+    
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
 async def get_user_service(conn: asyncpg.Connection = Depends(get_connection)) -> UserService:
     repo = UserRepository(conn)
     return UserService(repo)
+
+async def get_models(request: Request) -> Models:
+    """Get loaded models from app state"""
+    return Models(
+        qwen3_base=request.app.state.models["base"],
+        qwen3_finetuned=request.app.state.models["finetuned"]
+    )
 
 async def get_auth_service(conn: asyncpg.Connection = Depends(get_connection)) -> AuthService:
     user_repo = UserRepository(conn)
@@ -22,7 +41,15 @@ async def get_auth_service(conn: asyncpg.Connection = Depends(get_connection)) -
     auth_repo = AuthRepository(conn)
     return AuthService(auth_repo, user_service)
 
-# wire up the environment variables later !!!!!!!!!!!!!!!!
+async def get_transcription_service(
+    conn: asyncpg.Connection = Depends(get_connection),
+    models: Models = Depends(get_models)
+) -> TranscriptionService:
+    transcription_repo = TranscriptionRepository(conn)
+    audio_repo = AudioRepository(conn)
+    audio_service = AudioService(audio_repo)
+    return TranscriptionService(transcription_repo, audio_service, models.qwen3_base, models.qwen3_finetuned)
+
 ALGORITHM = settings.ALGORITHM
 
 
