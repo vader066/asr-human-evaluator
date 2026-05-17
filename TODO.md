@@ -5,6 +5,3 @@
 - [] Make sure HF is caching
 - [] Optimize model settings
 - [] Lazy load models. Instead of all at once
-
-RUN pip install -U flash-attn --no-build-isolation
-for efficient gpu inference when building docker image
