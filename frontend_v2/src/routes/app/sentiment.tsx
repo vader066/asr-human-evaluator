@@ -8,7 +8,7 @@ import {
   useEvaluateSentiment,
 } from '#/hooks/useSentiment'
 import { createFileRoute } from '@tanstack/react-router'
-import { Check2, Close } from 'iconsax-reactjs'
+import { Verify, CloseCircle } from 'iconsax-reactjs'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -221,7 +221,7 @@ function RouteComponent() {
                 disabled={isSubmitting}
                 className="flex-1 px-4 py-3 rounded-lg flex items-center justify-center gap-2 bg-green-600 font-semibold text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                <Check2 size={20} />
+                <Verify size={20} />
                 {isSubmitting ? 'Submitting...' : 'Correct'}
               </button>
               <button
@@ -229,7 +229,7 @@ function RouteComponent() {
                 disabled={isSubmitting}
                 className="flex-1 px-4 py-3 rounded-lg flex items-center justify-center gap-2 bg-red-600 font-semibold text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                <Close size={20} />
+                <CloseCircle size={20} />
                 Wrong
               </button>
             </div>

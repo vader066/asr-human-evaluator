@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteRouteImport } from './routes/app/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppTutorialRouteImport } from './routes/app/tutorial'
+import { Route as AppSentimentRouteImport } from './routes/app/sentiment'
 import { Route as AppSamplesRouteImport } from './routes/app/samples'
 import { Route as AppLiveRecordRouteImport } from './routes/app/live-record'
 
@@ -42,6 +43,11 @@ const AppTutorialRoute = AppTutorialRouteImport.update({
   path: '/tutorial',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppSentimentRoute = AppSentimentRouteImport.update({
+  id: '/sentiment',
+  path: '/sentiment',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppSamplesRoute = AppSamplesRouteImport.update({
   id: '/samples',
   path: '/samples',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/app/live-record': typeof AppLiveRecordRoute
   '/app/samples': typeof AppSamplesRoute
+  '/app/sentiment': typeof AppSentimentRoute
   '/app/tutorial': typeof AppTutorialRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/app/live-record': typeof AppLiveRecordRoute
   '/app/samples': typeof AppSamplesRoute
+  '/app/sentiment': typeof AppSentimentRoute
   '/app/tutorial': typeof AppTutorialRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/app/live-record': typeof AppLiveRecordRoute
   '/app/samples': typeof AppSamplesRoute
+  '/app/sentiment': typeof AppSentimentRoute
   '/app/tutorial': typeof AppTutorialRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/app/live-record'
     | '/app/samples'
+    | '/app/sentiment'
     | '/app/tutorial'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/app/live-record'
     | '/app/samples'
+    | '/app/sentiment'
     | '/app/tutorial'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/app/live-record'
     | '/app/samples'
+    | '/app/sentiment'
     | '/app/tutorial'
   fileRoutesById: FileRoutesById
 }
@@ -155,6 +167,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTutorialRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/sentiment': {
+      id: '/app/sentiment'
+      path: '/sentiment'
+      fullPath: '/app/sentiment'
+      preLoaderRoute: typeof AppSentimentRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/samples': {
       id: '/app/samples'
       path: '/samples'
@@ -175,12 +194,14 @@ declare module '@tanstack/react-router' {
 interface AppRouteRouteChildren {
   AppLiveRecordRoute: typeof AppLiveRecordRoute
   AppSamplesRoute: typeof AppSamplesRoute
+  AppSentimentRoute: typeof AppSentimentRoute
   AppTutorialRoute: typeof AppTutorialRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppLiveRecordRoute: AppLiveRecordRoute,
   AppSamplesRoute: AppSamplesRoute,
+  AppSentimentRoute: AppSentimentRoute,
   AppTutorialRoute: AppTutorialRoute,
 }
 
