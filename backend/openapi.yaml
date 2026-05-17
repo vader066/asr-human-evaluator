@@ -1,0 +1,666 @@
+openapi: 3.0.0
+info:
+  title: ASR Evaluator API
+  description: API for audio transcription evaluation and sentiment analysis
+  version: 1.0.0
+  contact:
+    name: UNICEF ASR Team
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+  - url: https://api.example.com
+    description: Production server
+
+tags:
+  - name: Authentication
+    description: User authentication endpoints
+  - name: Transcription
+    description: Audio transcription and evaluation endpoints
+  - name: Sentiment Analysis
+    description: Sentiment prediction and evaluation endpoints
+  - name: Pre-transcription Tasks
+    description: Pre-transcribed sample evaluation endpoints
+
+paths:
+  #Authentication Endpoints
+
+  /api/v1/login:
+    post:
+      tags:
+        - Authentication
+      summary: User login
+      description: Authenticate user with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+                password:
+                  type: string
+                  format: password
+                  example: securepassword123
+      responses:
+        "200":
+          description: Login successful
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                example: refresh_token=abcde12345; HttpOnly; Secure; SameSite=Lax
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                    description: JWT access token
+                  refresh_token:
+                    type: string
+                  user:
+                    $ref: "#/components/schemas/User"
+        "401":
+          description: Invalid credentials
+        "422":
+          description: Validation error
+
+  /api/v1/signup:
+    post:
+      tags:
+        - Authentication
+      summary: User registration
+      description: Create a new user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+                - first_name
+                - last_name
+                - role
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: newuser@example.com
+                password:
+                  type: string
+                  format: password
+                first_name:
+                  type: string
+                  example: John
+                last_name:
+                  type: string
+                  example: Doe
+                role:
+                  type: string
+                  enum: [admin, evaluator]
+                  example: evaluator
+                preferred_language:
+                  type: string
+                  nullable: true
+                  example: en
+      responses:
+        "200":
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/User"
+        "409":
+          description: User already exists
+        "422":
+          description: Validation error
+
+  /api/v1/refresh:
+    post:
+      tags:
+        - Authentication
+      summary: Refresh access token
+      description: Get a new access token using refresh token
+      parameters:
+        - name: refresh_token
+          in: cookie
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Token refreshed successfully
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                example: refresh_token=newtoken12345; HttpOnly; Secure; SameSite=Lax
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+        "401":
+          description: Invalid or expired refresh token
+
+  /api/v1/logout:
+    post:
+      tags:
+        - Authentication
+      summary: User logout
+      description: Logout user and clear refresh token
+      parameters:
+        - name: refresh_token
+          in: cookie
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successfully logged out
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                example: refresh_token=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Successfully logged out
+
+  #Live Transcription Service Endpoints
+
+  /api/v1/transcribe:
+    post:
+      tags:
+        - Transcription
+      summary: Transcribe audio
+      description: Upload audio file for transcription using a random model
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Audio file (WAV, MP3, etc.)
+      responses:
+        "200":
+          description: Transcription successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionResponse"
+        "400":
+          description: Invalid audio file or transcription failed
+        "401":
+          description: Unauthorized
+        "422":
+          description: Validation error
+
+  /api/v1/transcription/evaluate:
+    post:
+      tags:
+        - Transcription
+      summary: Submit transcription evaluations
+      description: Submit batch evaluation metrics for transcriptions
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - evaluations
+              properties:
+                evaluations:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - transcription_id
+                      - reference_text
+                      - reference_word_count
+                      - substitution_count
+                      - deletion_count
+                      - insertion_count
+                    properties:
+                      transcription_id:
+                        type: string
+                        format: uuid
+                      reference_text:
+                        type: string
+                        description: Ground truth transcription text
+                        example: "This is the correct text"
+                      reference_word_count:
+                        type: integer
+                        minimum: 0
+                        example: 5
+                      substitution_count:
+                        type: integer
+                        minimum: 0
+                        example: 1
+                      deletion_count:
+                        type: integer
+                        minimum: 0
+                        example: 0
+                      insertion_count:
+                        type: integer
+                        minimum: 0
+                        example: 2
+      responses:
+        "200":
+          description: Evaluations submitted successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TranscriptionEval"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Transcription not found
+        "422":
+          description: Validation error
+
+  #Sentiment Analysis Service Endpoints
+
+  /api/v1/sentiment/predict:
+    post:
+      tags:
+        - Sentiment Analysis
+      summary: Predict sentiment from audio
+      description: Upload audio file for sentiment analysis
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+                - language
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Audio file for sentiment analysis
+                language:
+                  type: string
+                  description: Language of the audio
+                  example: "Twi"
+      responses:
+        "200":
+          description: Sentiment prediction successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentimentPrediction"
+        "400":
+          description: Invalid audio file or prediction failed
+        "401":
+          description: Unauthorized
+        "422":
+          description: Validation error
+
+  /api/v1/sentiment/evaluate:
+    post:
+      tags:
+        - Sentiment Analysis
+      summary: Submit sentiment evaluation
+      description: Submit evaluation for a sentiment prediction
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - prediction_id
+                - is_correct
+                - actual_sentiment_id
+              properties:
+                prediction_id:
+                  type: string
+                  format: uuid
+                  description: ID of the sentiment prediction
+                is_correct:
+                  type: boolean
+                  example: true
+                actual_sentiment_id:
+                  type: string
+                  format: uuid
+                  description: ID of the correct sentiment label
+      responses:
+        "200":
+          description: Evaluation submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentimentEval"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Prediction not found
+        "422":
+          description: Validation error
+
+  /api/v1/sentiment/labels:
+    get:
+      tags:
+        - Sentiment Analysis
+      summary: Get sentiment labels
+      description: Retrieve all available sentiment labels
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Sentiment labels retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SentimentLabels"
+        "401":
+          description: Unauthorized
+
+  #Pre-transcription Service Endpoints
+
+  /api/v1/pre-transcriptions/tasks:
+    get:
+      tags:
+        - Pre-transcription Tasks
+      summary: Get assigned tasks
+      description: Retrieve user's assigned pre-transcription tasks. New tasks are auto-assigned if none exist.
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Tasks retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetTasksResponse"
+        "401":
+          description: Unauthorized
+
+  /api/v1/pre-transcriptions/evaluate:
+    post:
+      tags:
+        - Pre-transcription Tasks
+      summary: Submit task evaluation
+      description: Submit evaluation for a pre-transcription task
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - task_id
+                - reference_text
+                - reference_word_count
+              properties:
+                task_id:
+                  type: integer
+                  description: ID of the task to evaluate
+                reference_text:
+                  type: string
+                  description: Ground truth transcription text
+                reference_word_count:
+                  type: integer
+                  minimum: 0
+                substitution_count:
+                  type: integer
+                  minimum: 0
+                  default: 0
+                deletion_count:
+                  type: integer
+                  minimum: 0
+                  default: 0
+                insertion_count:
+                  type: integer
+                  minimum: 0
+                  default: 0
+      responses:
+        "200":
+          description: Task evaluation submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PreTranscriptionEvaluation"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Task not found
+        "422":
+          description: Validation error
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [admin, evaluator]
+        email:
+          type: string
+          format: email
+        first_name:
+          type: string
+        last_name:
+          type: string
+        preferred_language:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    TranscriptionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        model:
+          type: string
+          enum: [khaya_api, qwen3_base, qwen3_finetuned]
+        transcription:
+          type: string
+          description: The transcribed text
+        duration_seconds:
+          type: number
+          format: float
+          description: Duration of audio in seconds
+        audio_file_id:
+          type: string
+          format: uuid
+
+    TranscriptionEval:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        transcription_id:
+          type: string
+          format: uuid
+        evaluator_id:
+          type: string
+          format: uuid
+        reference_text:
+          type: string
+        reference_word_count:
+          type: integer
+        substitution_count:
+          type: integer
+        deletion_count:
+          type: integer
+        insertion_count:
+          type: integer
+        evaluated_at:
+          type: string
+          format: date-time
+
+    SentimentPrediction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        transcription_id:
+          type: string
+          format: uuid
+        model_id:
+          type: string
+        predicted_sentiment_id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+
+    SentimentEval:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        prediction_id:
+          type: string
+          format: uuid
+        evaluator_id:
+          type: string
+          format: uuid
+        is_correct:
+          type: boolean
+        actual_sentiment_id:
+          type: string
+          format: uuid
+        evaluated_at:
+          type: string
+          format: date-time
+
+    SentimentLabels:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          description: Name of the sentiment label
+        description:
+          type: string
+          description: Description of the sentiment label
+
+    PreTranscribedSample:
+      type: object
+      properties:
+        id:
+          type: integer
+        filename:
+          type: string
+        language:
+          type: string
+        transcription:
+          type: string
+        audio_url:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    TaskWithSample:
+      type: object
+      properties:
+        task_id:
+          type: integer
+        sample:
+          $ref: "#/components/schemas/PreTranscribedSample"
+
+    GetTasksResponse:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaskWithSample"
+
+    PreTranscriptionEvaluation:
+      type: object
+      properties:
+        id:
+          type: integer
+        sample_id:
+          type: integer
+        user_id:
+          type: string
+          format: uuid
+        reference_text:
+          type: string
+        reference_word_count:
+          type: integer
+        substitution_count:
+          type: integer
+        deletion_count:
+          type: integer
+        insertion_count:
+          type: integer
+        submitted_at:
+          type: string
+          format: date-time
