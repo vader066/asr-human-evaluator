@@ -8,3 +8,6 @@
 
 RUN pip install -U flash-attn --no-build-isolation
 for efficient gpu inference when building docker image
+
+RUN mkdir -p /data && chmod 777 /data
+for persistent storage permission issues when building docker image
