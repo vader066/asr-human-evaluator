@@ -1,39 +1,46 @@
-# ── Stage 1: Build frontend ─────────────────────────────────
-FROM node:22-alpine AS builder
+# ---------- FRONTEND BUILD ----------
+FROM node:22 AS frontend-builder
 
-WORKDIR /app/frontend
-COPY frontend/package*.json ./
-RUN npm ci
-COPY frontend/ ./
+WORKDIR /app/frontend_v2
+
+COPY frontend_v2/package*.json ./
+RUN npm install
+
+COPY frontend_v2 .
 RUN npm run build
 
-# ── Stage 2: Run frontend + backend in one container ────────
-FROM node:22-alpine
 
-WORKDIR /app
+# ---------- GOOSE BINARY BUILD ----------
+FROM golang:1.23-alpine AS goose-builder
 
-RUN apk add --no-cache python3 py3-pip
+RUN go install github.com/pressly/goose/v3/cmd/goose@v3.26.0
 
-COPY backend/requirements.txt ./backend/requirements.txt
-RUN python3 -m venv /opt/venv \
-    && /opt/venv/bin/pip install --no-cache-dir -r ./backend/requirements.txt
 
-ENV PATH="/opt/venv/bin:$PATH"
+# ---------- BACKEND ----------
+FROM python:3.12-slim
 
-COPY backend ./backend
-COPY --from=builder /app/frontend/dist ./frontend/dist
-COPY --from=builder /app/frontend/node_modules ./frontend/node_modules
-COPY --from=builder /app/frontend/server.mjs ./frontend/server.mjs
-COPY start.sh ./start.sh
+WORKDIR /app/backend
 
-RUN chmod +x ./start.sh
+# Install goose binary
+COPY --from=goose-builder /go/bin/goose /usr/local/bin/goose
 
-WORKDIR /app/frontend
+# Python deps
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-EXPOSE 8000
+# flash-attn for efficient GPU inference on HF GPU hardware
+RUN pip install -U flash-attn --no-build-isolation
 
-ENV PORT=8000
-ENV BACKEND_PORT=8001
-ENV BACKEND_URL=http://127.0.0.1:8001
+# Backend source
+COPY backend .
 
-CMD ["/app/start.sh"]
+# Frontend build output
+COPY --from=frontend-builder /app/frontend_v2/dist /app/frontend_v2/dist
+
+# Entrypoint
+COPY backend/entrypoint.sh /app/backend/entrypoint.sh
+RUN chmod +x /app/backend/entrypoint.sh
+
+EXPOSE 7860
+
+CMD ["/app/backend/entrypoint.sh"]
