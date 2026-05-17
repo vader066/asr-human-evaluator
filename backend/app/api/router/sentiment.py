@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from app.api.dependencies import getCurrentUser, get_sentiment_service
 from app.schemas.auth import UserContext
 from app.services.sentiment_service.index import SentimentService
-from app.schemas.sentiments import SentimentEvalCreate, SentimentEval, SentimentPrediction
+from app.schemas.sentiments import SentimentEvalCreate, SentimentEval, SentimentPrediction, SentimentLabels
 
 router = APIRouter()
 
@@ -16,7 +16,7 @@ class SentimentEvalRequest(BaseModel):
     actual_sentiment_id: UUID
 
 
-@router.post("/predict-sentiment")
+@router.post("/sentiment/predict")
 async def predict_sentiment(
     file: UploadFile = File(...),
     language: str = Form(...),
@@ -47,7 +47,7 @@ async def predict_sentiment(
     return prediction
 
 
-@router.post("/submit-sentiment-eval")
+@router.post("/sentiment/evaluate")
 async def submit_sentiment_evaluation(
     request: SentimentEvalRequest,
     user: UserContext = Depends(getCurrentUser),
@@ -72,3 +72,16 @@ async def submit_sentiment_evaluation(
     )
     
     return await service.add_sentiment_evaluation(evaluation)
+
+
+@router.get("/sentiment/labels")
+async def get_sentiment_labels(
+    service: SentimentService = Depends(get_sentiment_service)
+) -> list[SentimentLabels]:
+    """
+    Get all available sentiment labels.
+    
+    Returns:
+        List of SentimentLabels objects with id, name, and description
+    """
+    return await service.repo.getAllLabels()
