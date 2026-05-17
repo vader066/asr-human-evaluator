@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres
+    container_name: asr-evaluator-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: asr-evaluator-db
+    ports:
+      - "5432:5432"
+    volumes:
+      - asr_evaluator_data:/var/lib/postgresql
+
+volumes:
+  asr_evaluator_data:

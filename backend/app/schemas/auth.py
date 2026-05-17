@@ -23,6 +23,7 @@ class User(UserContext):
     first_name: str
     last_name: str
     # email: EmailStr
+    preferred_language: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 
@@ -32,6 +33,7 @@ class UserCreate(BaseModel):
     last_name: str
     email: EmailStr
     password: str
+    preferred_language: Optional[str] = None
 
 class UserAuth(BaseModel):
     id: UUID 
