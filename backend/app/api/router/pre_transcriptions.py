@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from app.api.dependencies import getCurrentUser, get_pre_transcription_service
 from app.schemas.auth import UserContext
 from app.schemas.pre_transcriptions import (
-    PreTranscriptionEvaluationCreate,
+    PreTranscriptionEvaluationBatchReq,
     GetTasksResponse,
     PreTranscriptionEvaluation,
 )
@@ -23,14 +23,18 @@ async def get_tasks(
     return await service.getUserTasks(user.id)
 
 
-@router.post("/pre-transcriptions/evaluate", response_model=PreTranscriptionEvaluation)
+@router.post("/pre-transcriptions/evaluate", response_model=list[PreTranscriptionEvaluation])
 async def submit_evaluation(
-    evaluation: PreTranscriptionEvaluationCreate,
+    req: PreTranscriptionEvaluationBatchReq,
     user: UserContext = Depends(getCurrentUser),
     service: PreTranscriptionService = Depends(get_pre_transcription_service),
 ):
     """
-    Submit an evaluation for a task.
-    Marks the task as completed after successful submission.
+    Submit evaluations for multiple tasks in batch.
+    Marks the tasks as completed after successful submission.
     """
-    return await service.submitTaskEvaluation(evaluation.task_id, user.id, evaluation)
+    results = []
+    for evaluation in req.evaluations:
+        result = await service.submitTaskEvaluation(evaluation.task_id, user.id, evaluation)
+        results.append(result)
+    return results
