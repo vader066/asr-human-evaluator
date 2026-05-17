@@ -1,0 +1,149 @@
+from fastapi import HTTPException
+from uuid import UUID
+from typing import Any
+import io
+import tempfile
+import os
+
+from app.repositories.transcriptions import TranscriptionRepository
+from app.services.audio_service.index import AudioService
+from app.core.config import settings
+import httpx
+
+from app.schemas.transcriptions import TranscriptionCreate, TranscriptionEvalCreate, TranscriptionEval, TranscriptionResponse
+from app.schemas.audio import AudioFileCreate
+from app.schemas.models import ModelID, MODEL_NAMES
+from app.utils.errors import DBError, BadRequestError
+import random
+import librosa
+
+
+class TranscriptionService:
+    def __init__(self, repo: TranscriptionRepository, audio_service: AudioService, qwen3_base: Any, qwen3_finetuned: Any):
+        self.repo = repo
+        self.audio_service = audio_service
+        self.qwen3_base = qwen3_base
+        self.qwen3_finetuned = qwen3_finetuned 
+
+    async def qwen3BaseTrc(self, audio: bytes) -> str:
+        model = self.qwen3_base
+        # Save audio bytes to temporary file
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as tmp_file:
+            tmp_file.write(audio)
+            tmp_path = tmp_file.name
+        
+        try:
+            # Use Qwen3ASRModel's transcribe method
+            results = model.transcribe(audio=tmp_path, language=None)
+            return results[0].text
+        finally:
+            # Clean up temporary file
+            os.unlink(tmp_path)
+    
+    async def qwen3FineTunedTrc(self, audio: bytes) -> str:
+        model = self.qwen3_finetuned
+        # Save audio bytes to temporary file
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as tmp_file:
+            tmp_file.write(audio)
+            tmp_path = tmp_file.name
+        
+        try:
+            # Use Qwen3ASRModel's transcribe method
+            results = model.transcribe(audio=tmp_path, language=None)
+            return results[0].text
+        finally:
+            # Clean up temporary file
+            os.unlink(tmp_path)
+        
+    async def KayhaTrc(self, audio_bytes: bytes) -> str:
+        url = "https://translation-api.ghananlp.org/asr/v1/transcribe?language=tw"
+        headers = {
+            "Ocp-Apim-Subscription-Key": settings.ASR_API_KEY,
+            "Content-Type": "audio/mpeg",
+        }
+
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                response = await client.post(url, content=audio_bytes, headers=headers)
+        except httpx.ReadTimeout:
+            raise BadRequestError("Audio transcription took too long. Please record again with clearer speech.")
+        except httpx.RequestError as e:
+            raise BadRequestError(f"Failed to transcribe audio: {str(e)}")
+        
+        if response.status_code != 200:
+            raise HTTPException(status_code=500, detail=response.text)
+        
+        return response.json()
+    
+    def pick_model(self) -> ModelID:
+      return random.choice(MODEL_NAMES)
+    
+    def _getAudioDuration(self, audio: bytes) -> float:
+        """Extract audio duration in seconds from bytes."""
+        audio_stream = io.BytesIO(audio)
+        y, sr = librosa.load(audio_stream, sr=None)
+        duration_seconds = float(librosa.get_duration(y=y, sr=sr))
+        return duration_seconds
+    
+    
+    # Get transcription of a random model and store transcription and audio records in the database
+    async def GetRandModelTrc(self, audio: bytes, user_id: UUID) -> TranscriptionResponse:
+        #choose random model
+        model = self.pick_model()
+
+        #make transcription from chosen model
+        transcription: str
+        try:
+            if model == "khaya_api":
+                transcription = await self.KayhaTrc(audio)
+            elif model == "qwen3_base":
+                transcription = await self.qwen3BaseTrc(audio)
+            elif model == "qwen3_finetuned":
+                transcription = await self.qwen3FineTunedTrc(audio)
+            else:
+                raise ValueError("Invalid model selected")
+
+        except Exception as e:
+            raise BadRequestError(f"Failed to transcribe audio: {str(e)}")
+        
+        # Extract audio duration from bytes
+        duration_seconds = self._getAudioDuration(audio)
+        
+        # Create audio file record
+        try:
+            audioFile = AudioFileCreate(
+                duration_seconds=duration_seconds,
+                language="tw",  # Based on Khaya API endpoint
+                uploaded_by=user_id
+            )
+            audio_file = await self.audio_service.addAudioFile(audioFile)
+        except Exception as e:
+            raise DBError(f"Failed to create audio record: {str(e)}") from e
+        
+        # Create transcription record
+        try:
+            transcription_create = TranscriptionCreate(
+                model_id=model,
+                audio_file_id=audio_file.id,
+                hypothesis_text=transcription
+            )
+            transcription_record = await self.repo.addTranscription(transcription_create)
+        except Exception as e:
+            raise DBError(f"Failed to create transcription record: {str(e)}") from e
+        
+        # Return transcription with metadata
+        return TranscriptionResponse(
+            id=str(transcription_record.id),
+            model=model,
+            transcription=transcription,
+            duration_seconds=duration_seconds,
+            audio_file_id=str(audio_file.id)
+        )            
+
+    # Records a transcription evaluation submitted by an evaluator
+    async def AddTrcEval(self, evaluation: TranscriptionEvalCreate) -> TranscriptionEval:
+        try:
+            return await self.repo.addEvaluation(evaluation)
+        except Exception as e:
+            raise DBError(f"Failed to add transcription evaluation: {str(e)}") from e
+        
