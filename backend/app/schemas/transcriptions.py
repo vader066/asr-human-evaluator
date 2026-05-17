@@ -29,6 +29,9 @@ class TranscriptionEvalReq(BaseModel):
     deletion_count: int
     insertion_count: int
 
+class TranscriptionEvalBatchReq(BaseModel):
+    evaluations: list[TranscriptionEvalReq]
+
 class TranscriptionEvalCreate(BaseModel):
     transcription_id: UUID
     evaluator_id: UUID
