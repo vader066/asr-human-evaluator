@@ -41,6 +41,10 @@ class PreTranscriptionEvaluationCreate(BaseModel):
     insertion_count: int
 
 
+class PreTranscriptionEvaluationBatchReq(BaseModel):
+    evaluations: list[PreTranscriptionEvaluationCreate]
+
+
 class PreTranscriptionEvaluation(BaseModel):
     id: int
     sample_id: int
