@@ -15,10 +15,7 @@ from app.api.router.pre_transcriptions import router as pre_transcriptions_route
 from app.db.pool import create_pool
 from app.db.datasets import load_datasets_to_db
 from app.api.errors import register_exception_handlers
-from app.db.deps import get_connection
-from app.repositories.pre_transcriptions import PreTranscriptionRepository
-from app.services.pre_transriptions_service.index import PreTranscriptionService
-from app.schemas.pre_transcriptions import PreTranscribedSampleCreate
+import asyncpg
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 FRONTEND_DIST = BASE_DIR / "frontend_v2" / "dist"
 
 
-async def load_pretranscription_datasets(pool):
+async def load_pretranscription_datasets(pool: asyncpg.Pool):
     """Load pre-transcribed samples from Hugging Face datasets into the database."""
     try:
         logger.info("Loading pre-transcription datasets from Hugging Face...")
