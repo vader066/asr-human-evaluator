@@ -46,7 +46,7 @@ export interface PreTranscriptionEvaluation {
 export const preTranscriptionService = {
   async getNextTask(): Promise<GetTasksResponse> {
     const response = await api.get<GetTasksResponse>(
-      '/api/v1/pre-transcriptions/tasks',
+      '/pre-transcriptions/tasks',
     )
     return response.data
   },
@@ -55,7 +55,7 @@ export const preTranscriptionService = {
     evaluations: PreTranscriptionEvaluationItem[],
   ): Promise<PreTranscriptionEvaluation[]> {
     const response = await api.post<PreTranscriptionEvaluation[]>(
-      '/api/v1/pre-transcriptions/evaluate',
+      '/pre-transcriptions/evaluate',
       {
         evaluations,
       },

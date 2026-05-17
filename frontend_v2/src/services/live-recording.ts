@@ -34,7 +34,7 @@ export const recordingService = {
 
       // Call backend API using axios
       const apiResponse = await api.post<TranscriptionResponse>(
-        '/api/v1/transcribe',
+        '/transcribe',
         formData,
         {
           headers: {
@@ -59,7 +59,7 @@ export const recordingService = {
   ): Promise<TranscriptionEvaluation> {
     try {
       const response = await api.post<TranscriptionEvaluation>(
-        '/api/v1/transcription/evaluate',
+        '/transcription/evaluate',
         {
           transcription_id: transcriptionId,
           reference_text: referenceText,
