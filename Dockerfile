@@ -29,7 +29,7 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # flash-attn for efficient GPU inference on HF GPU hardware
-RUN pip install -U flash-attn --no-build-isolation
+# RUN pip install -U flash-attn --no-build-isolation
 
 # Backend source
 COPY backend .
