@@ -11,11 +11,13 @@ from app.repositories.auth import AuthRepository
 from app.repositories.transcriptions import TranscriptionRepository
 from app.repositories.audio import AudioRepository
 from app.repositories.sentiment import SentimentRepository
+from app.repositories.pre_transcriptions import PreTranscriptionRepository
 from app.services.user_service.index import UserService
 from app.services.auth_service.index import AuthService
 from app.services.transcription_service.index import TranscriptionService
 from app.services.audio_service.index import AudioService
 from app.services.sentiment_service.index import SentimentService
+from app.services.pre_transriptions_service.index import PreTranscriptionService
 from app.core.config import settings
 import asyncpg
 
@@ -58,6 +60,13 @@ async def get_sentiment_service(
 ) -> SentimentService:
     sentiment_repo = SentimentRepository(conn)
     return SentimentService(sentiment_repo, transcription_service)
+
+async def get_pre_transcription_service(
+    conn: asyncpg.Connection = Depends(get_connection)
+) -> PreTranscriptionService:
+    pre_trans_repo = PreTranscriptionRepository(conn)
+    user_repo = UserRepository(conn)
+    return PreTranscriptionService(pre_trans_repo, user_repo)
 
 ALGORITHM = settings.ALGORITHM
 
