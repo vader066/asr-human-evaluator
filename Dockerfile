@@ -7,6 +7,11 @@ COPY frontend_v2/package*.json ./
 RUN npm install
 
 COPY frontend_v2 .
+
+# Accept build arg and set as env var for Vite
+ARG VITE_BACKEND_URL=/api/v1
+ENV VITE_BACKEND_URL=$VITE_BACKEND_URL
+
 RUN npm run build
 
 
