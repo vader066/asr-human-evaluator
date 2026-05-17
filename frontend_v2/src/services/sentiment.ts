@@ -33,7 +33,7 @@ export const sentimentService = {
     formData.append('language', language)
 
     const response = await api.post<SentimentPrediction>(
-      '/api/v1/sentiment/predict',
+      '/sentiment/predict',
       formData,
       {
         headers: {
@@ -45,7 +45,7 @@ export const sentimentService = {
   },
 
   async getSentimentLabels(): Promise<SentimentLabel[]> {
-    const response = await api.get<SentimentLabel[]>('/api/v1/sentiment/labels')
+    const response = await api.get<SentimentLabel[]>('/sentiment/labels')
     return response.data
   },
 
@@ -54,14 +54,11 @@ export const sentimentService = {
     isCorrect: boolean,
     actualSentimentId?: string,
   ): Promise<SentimentEval> {
-    const response = await api.post<SentimentEval>(
-      '/api/v1/sentiment/evaluate',
-      {
-        prediction_id: predictionId,
-        is_correct: isCorrect,
-        actual_sentiment_id: actualSentimentId,
-      },
-    )
+    const response = await api.post<SentimentEval>('/sentiment/evaluate', {
+      prediction_id: predictionId,
+      is_correct: isCorrect,
+      actual_sentiment_id: actualSentimentId,
+    })
     return response.data
   },
 }
