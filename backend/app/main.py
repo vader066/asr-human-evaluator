@@ -4,19 +4,67 @@ from fastapi.responses import FileResponse
 from contextlib import asynccontextmanager
 from pathlib import Path
 from starlette.middleware.base import BaseHTTPMiddleware
+import torch
+import logging
+from qwen_asr import Qwen3ASRModel
 
 from app.api.router.transcription import router as transcription_router
 from app.api.router.auth import router as auth_router
+from app.api.router.sentiment import router as sentiment_router
+from app.api.router.pre_transcriptions import router as pre_transcriptions_router
 from app.db.pool import create_pool
+from app.db.datasets import load_datasets_to_db
 from app.api.errors import register_exception_handlers
+import asyncpg
+
+logger = logging.getLogger(__name__)
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 FRONTEND_DIST = BASE_DIR / "frontend_v2" / "dist"
 
+
+async def load_pretranscription_datasets(pool: asyncpg.Pool):
+    """Load pre-transcribed samples from Hugging Face datasets into the database."""
+    try:
+        logger.info("Loading pre-transcription datasets from Hugging Face...")
+        await load_datasets_to_db(pool)
+        logger.info("Pre-transcription datasets loaded successfully")
+    except ImportError:
+        logger.warning("datasets library not available, skipping dataset loading")
+    except Exception as e:
+        logger.error(f"Failed to load pre-transcription datasets: {e}")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.pool = await create_pool()
+
+    # Load pre-transcription datasets
+    await load_pretranscription_datasets(app.state.pool)
+
+    # Qwen 3 ASR 0.6B original
+    model_base = Qwen3ASRModel.from_pretrained(
+        "Qwen/Qwen3-ASR-1.7B",
+        dtype=torch.bfloat16,
+        device_map="cuda:0",
+        max_inference_batch_size=32,
+        max_new_tokens=256,
+    )
+
+    # Qwen 3 ASR 0.6B finetuned
+    model_ft = Qwen3ASRModel.from_pretrained(
+        "ghananlpcommunity/qwen3-asr-0.6b-ghana-twi-ewe-dagbani",
+        dtype=torch.bfloat16,
+        device_map="cuda:0",
+        max_inference_batch_size=32,
+        max_new_tokens=256,
+    )
+
+    app.state.models = {
+        "base": model_base,
+        "finetuned": model_ft,
+    }
 
     yield
 
@@ -38,11 +86,19 @@ app.include_router(
     auth_router,
     prefix="/api/v1",
 )
+app.include_router(
+    sentiment_router,
+    prefix="/api/v1",
+)
+app.include_router(
+    pre_transcriptions_router,
+    prefix="/api/v1",
+)
 
 
 # SPA FALLBACK MIDDLEWARE
 class SPAFallbackMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request, call_next):
+    async def dispatch(self, request, call_next): # type: ignore
 
         response = await call_next(request)
 
@@ -70,6 +126,15 @@ class SPAFallbackMiddleware(BaseHTTPMiddleware):
 app.add_middleware(SPAFallbackMiddleware)
 
 # STATIC FILES
+# Mount audio files first
+AUDIO_DIR = Path("/data/audio_files")
+if AUDIO_DIR.exists():
+    app.mount(
+        "/audio",
+        StaticFiles(directory=AUDIO_DIR),
+        name="audio",
+    )
+
 # Serve EVERYTHING from dist
 # This includes:
 # - /assets/*

@@ -3,7 +3,10 @@ import { AudioRecorder } from '#/components/sound-recorder'
 import { InfinitySpinner } from '#/components/spinner'
 import { WithWallpaper } from '#/components/WallpaperBackground'
 import { cn } from '@/lib/utils'
-import { recordingService } from '#/services/live-recording'
+import {
+  useTranscribeAudio,
+  useSubmitTranscriptionEvaluation,
+} from '#/hooks/useTranscription'
 import { downloadResultAsJSON, tokensToASRResult } from '#/services/asr'
 import { createFileRoute } from '@tanstack/react-router'
 import { Microphone, Refresh2, Send2 } from 'iconsax-reactjs'
@@ -16,39 +19,72 @@ export const Route = createFileRoute('/app/live-record')({
 
 function RouteComponent() {
   const [fullText, setFullText] = useState<string | undefined>(undefined)
-  const [isLoading, setIsLoading] = useState(false)
+  const [transcriptionId, setTranscriptionId] = useState<string | undefined>(
+    undefined,
+  )
   const [isModified, setIsModified] = useState(false)
   const [resetKey, setResetKey] = useState<number>(0)
   const [recorderResetKey, setRecorderResetKey] = useState<number>(0)
   const editorRef = useRef<{ getTokens: () => any[] } | null>(null)
 
+  const transcribeMutation = useTranscribeAudio()
+  const submitMutation = useSubmitTranscriptionEvaluation()
+
   const handleSend = async (blobUrl: string) => {
     try {
-      setIsLoading(true)
-      const apiData = await recordingService.transcribeAudio(blobUrl)
-      // Strip surrounding quotes from the response
-      const text = apiData.data.replace(/^"|"$/g, '')
-      setFullText(text)
-      setIsLoading(false)
+      await transcribeMutation.mutateAsync(blobUrl, {
+        onSuccess: (response) => {
+          setFullText(response.transcription)
+          setTranscriptionId(response.id)
+        },
+        onError: () => {
+          toast.error('Failed to transcribe audio. Please try again.')
+        },
+      })
     } catch (error) {
       console.error('Transcription error:', error)
       toast.error('Failed to transcribe audio. Please try again.')
-    } finally {
-      setIsLoading(false)
     }
   }
 
   const handleSubmit = async () => {
-    if (fullText && editorRef.current) {
+    if (!fullText || !editorRef.current || !transcriptionId) return
+
+    try {
       const tokens = editorRef.current.getTokens()
       const result = tokensToASRResult(tokens, fullText)
-      downloadResultAsJSON(result)
+
+      await submitMutation.mutateAsync(
+        {
+          transcriptionId,
+          referenceText: result.correctedText,
+          referenceWordCount: result.correctedWordCount,
+          substitutionCount: result.substitutionCount,
+          deletionCount: result.deletionCount,
+          insertionCount: result.insertionCount,
+        },
+        {
+          onSuccess: () => {
+            toast.success('Evaluation submitted successfully!')
+            // Reset form for next recording
+            handleClear()
+          },
+          onError: () => {
+            toast.error('Failed to submit evaluation. Please try again.')
+          },
+        },
+      )
+    } catch (error) {
+      console.error('Submission error:', error)
+      toast.error('Failed to submit evaluation. Please try again.')
     }
   }
 
   const handleClear = async () => {
     setRecorderResetKey((k) => k + 1)
     setFullText(undefined)
+    setTranscriptionId(undefined)
+    setIsModified(false)
   }
 
   return (
@@ -72,13 +108,13 @@ function RouteComponent() {
       <AudioRecorder
         key={recorderResetKey}
         disableDelete={!!fullText}
-        disableSend={!!fullText}
+        disableSend={!!fullText || transcribeMutation.isPending}
         onSend={handleSend}
       />
-      {isLoading && (
+      {transcribeMutation.isPending && (
         <div className="w-full h-[40dvh] flex items-center flex-col justify-center">
           <InfinitySpinner className="text-black/50" size={120} />
-          <span className="text-sm text-black/50">Loading...</span>
+          <span className="text-sm text-black/50">Transcribing...</span>
         </div>
       )}
       {fullText && (
@@ -106,16 +142,18 @@ function RouteComponent() {
             <div className="w-full flex gap-6 items-center justify-end">
               <button
                 onClick={handleClear}
-                className="px-5 py-2 rounded-xl flex items-center gap-2 border-b-black/30 border-b-3! w-fit bg-red-600 font-bold cursor-pointer text-white"
+                disabled={submitMutation.isPending}
+                className="px-5 py-2 rounded-xl flex items-center gap-2 border-b-black/30 border-b-3! w-fit bg-red-600 font-bold cursor-pointer text-white disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 New Record
                 <Microphone variant="Broken" size={24} />
               </button>
               <button
                 onClick={handleSubmit}
-                className="px-5 py-2 rounded-xl flex items-center gap-2 border-b-black/30 border-b-3! w-fit bg-green-600 font-bold cursor-pointer text-white"
+                disabled={submitMutation.isPending}
+                className="px-5 py-2 rounded-xl flex items-center gap-2 border-b-black/30 border-b-3! w-fit bg-green-600 font-bold cursor-pointer text-white disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Submit
+                {submitMutation.isPending ? 'Submitting...' : 'Submit'}
                 <Send2 variant="Broken" size={24} />
               </button>
             </div>
