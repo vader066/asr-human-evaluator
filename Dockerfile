@@ -1,31 +1,46 @@
-# ── Stage 1: Build ──────────────────────────────────────────
-FROM node:22-alpine AS builder
+# ---------- FRONTEND BUILD ----------
+FROM node:22 AS frontend-builder
 
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
+WORKDIR /app/frontend_v2
 
-ARG VITE_ASR_API_KEY
-ENV VITE_ASR_API_KEY=$VITE_ASR_API_KEY
+COPY frontend_v2/package*.json ./
+RUN npm install
 
+COPY frontend_v2 .
 RUN npm run build
 
-# ── Stage 2: Run ────────────────────────────────────────────
-FROM node:22-alpine
 
-WORKDIR /app
+# ---------- GOOSE BINARY BUILD ----------
+FROM golang:1.23-alpine AS goose-builder
 
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
-COPY server.mjs ./server.mjs
+RUN go install github.com/pressly/goose/v3/cmd/goose@v3.26.0
+
+
+# ---------- BACKEND ----------
+FROM python:3.12-slim
+
+WORKDIR /app/backend
+
+# Install goose binary
+COPY --from=goose-builder /go/bin/goose /usr/local/bin/goose
+
+# Python deps
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# flash-attn for efficient GPU inference on HF GPU hardware
+RUN pip install -U flash-attn --no-build-isolation
+
+# Backend source
+COPY backend .
+
+# Frontend build output
+COPY --from=frontend-builder /app/frontend_v2/dist /app/frontend_v2/dist
+
+# Entrypoint
+COPY backend/entrypoint.sh /app/backend/entrypoint.sh
+RUN chmod +x /app/backend/entrypoint.sh
 
 EXPOSE 7860
 
-ENV PORT=7860
-ENV HOST=0.0.0.0
-
-USER node
-
-CMD ["node", "server.mjs"]
+CMD ["/app/backend/entrypoint.sh"]
