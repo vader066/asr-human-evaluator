@@ -1,5 +1,5 @@
 import { cn } from '#/lib/utils'
-import { Headphone, Microphone, Teacher } from 'iconsax-reactjs'
+import { Headphone, Microphone, Teacher, Smiley } from 'iconsax-reactjs'
 import { useLocation } from '@tanstack/react-router'
 
 export function Navbar() {
@@ -9,6 +9,11 @@ export function Navbar() {
       lable: 'Samples',
       href: '/app/samples',
       icon: <Headphone size={16} variant="Broken" />,
+    },
+    {
+      lable: 'Sentiment',
+      href: '/app/sentiment',
+      icon: <Smiley size={16} variant="Broken" />,
     },
     {
       lable: 'Record',

@@ -21,6 +21,14 @@ class TranscriptionResponse(BaseModel):
     duration_seconds: float
     audio_file_id: str
 
+class TranscriptionEvalReq(BaseModel):
+    transcription_id: UUID
+    reference_text: str
+    reference_word_count: int
+    substitution_count: int
+    deletion_count: int
+    insertion_count: int
+
 class TranscriptionEvalCreate(BaseModel):
     transcription_id: UUID
     evaluator_id: UUID

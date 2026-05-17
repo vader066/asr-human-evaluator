@@ -147,18 +147,3 @@ class TranscriptionService:
         except Exception as e:
             raise DBError(f"Failed to add transcription evaluation: {str(e)}") from e
         
-#create functions to make inference for:
-#1. gemma standard 
-#2. gemma fine-tuned
-#3. Khaya AI via api
-#All three functions take audio and return text
-
-
-# create function to recieve audio 
-# choose random model
-# call random model function to infer
-# attach model metadata to response 
-
-
-# Create function to recieve an evaluation of a transcribed text and model metadata 
-# Store evaluation data and model in db
