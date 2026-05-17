@@ -2,7 +2,7 @@ from fastapi import APIRouter, UploadFile, File, Depends
 from app.api.dependencies import getCurrentUser, get_transcription_service
 from app.schemas.auth import UserContext
 from app.services.transcription_service.index import TranscriptionService
-from app.schemas.transcriptions import TranscriptionEvalCreate, TranscriptionEvalBatchReq, TranscriptionEval
+from app.schemas.transcriptions import TranscriptionEvalCreate, TranscriptionEvalReq
 
 router = APIRouter()
 
@@ -17,16 +17,12 @@ async def transcribe(
 
 @router.post("/transcription/evaluate")
 async def submitTranscriptionEvaluation(
-    req: TranscriptionEvalBatchReq,
+    req: TranscriptionEvalReq,
     user: UserContext = Depends(getCurrentUser),
     service: TranscriptionService = Depends(get_transcription_service)
-) -> list[TranscriptionEval]:
-    results = []
-    for eval_req in req.evaluations:
-        evaluation = TranscriptionEvalCreate(
-            evaluator_id=user.id,
-            **eval_req.model_dump()
-        )
-        result = await service.AddTrcEval(evaluation)
-        results.append(result)
-    return results
+):
+    evaluation = TranscriptionEvalCreate(
+        evaluator_id=user.id,
+        **req.model_dump()
+    )
+    return await service.AddTrcEval(evaluation)
