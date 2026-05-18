@@ -30,8 +30,8 @@ async def load_pretranscription_datasets(pool: asyncpg.Pool):
         logger.info("Loading pre-transcription datasets from Hugging Face...")
         await load_datasets_to_db(pool)
         logger.info("Pre-transcription datasets loaded successfully")
-    except ImportError:
-        logger.warning("datasets library not available, skipping dataset loading")
+    except ImportError as e:
+        logger.warning(f"Import error while loading datasets: {e}")
     except Exception as e:
         logger.error(f"Failed to load pre-transcription datasets: {e}")
 
@@ -70,6 +70,7 @@ async def lifespan(app: FastAPI):
 
     await app.state.pool.close()
 
+
 app = FastAPI(
     title="ASR Evaluator",
     lifespan=lifespan,
@@ -98,7 +99,7 @@ app.include_router(
 
 # SPA FALLBACK MIDDLEWARE
 class SPAFallbackMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request, call_next): # type: ignore
+    async def dispatch(self, request, call_next):  # type: ignore
 
         response = await call_next(request)
 
@@ -123,6 +124,7 @@ class SPAFallbackMiddleware(BaseHTTPMiddleware):
         # Serve React app
         return FileResponse(FRONTEND_DIST / "index.html")
 
+
 app.add_middleware(SPAFallbackMiddleware)
 
 # STATIC FILES
@@ -146,9 +148,6 @@ app.mount(
     StaticFiles(directory=FRONTEND_DIST),
     name="frontend",
 )
-
-
-
 
 
 # from fastapi import FastAPI
