@@ -1,4 +1,3 @@
-from fastapi import HTTPException
 from uuid import UUID
 from typing import Any
 import io
@@ -33,9 +32,14 @@ class TranscriptionService:
             tmp_path = tmp_file.name
         
         try:
-            # Use Qwen3ASRModel's transcribe method
-            results = model.transcribe(audio=tmp_path, language=None)
-            return results[0].text
+            try:
+                # Use Qwen3ASRModel's transcribe method
+                results = model.transcribe(audio=tmp_path, language=None)
+                if not results or len(results) == 0:
+                    raise ValueError("Qwen3ASRModel.transcribe returned empty results list")
+                return results[0].text
+            except Exception as inner_e:
+                raise ValueError(f"qwen3_base model error: {inner_e.__class__.__name__}: {str(inner_e) or '(no message)'}")
         finally:
             # Clean up temporary file
             os.unlink(tmp_path)
@@ -48,9 +52,14 @@ class TranscriptionService:
             tmp_path = tmp_file.name
         
         try:
-            # Use Qwen3ASRModel's transcribe method
-            results = model.transcribe(audio=tmp_path, language=None)
-            return results[0].text
+            try:
+                # Use Qwen3ASRModel's transcribe method
+                results = model.transcribe(audio=tmp_path, language=None)
+                if not results or len(results) == 0:
+                    raise ValueError("Qwen3ASRModel.transcribe returned empty results list")
+                return results[0].text
+            except Exception as inner_e:
+                raise ValueError(f"qwen3_finetuned model error: {inner_e.__class__.__name__}: {str(inner_e) or '(no message)'}")
         finally:
             # Clean up temporary file
             os.unlink(tmp_path)
@@ -71,9 +80,12 @@ class TranscriptionService:
             raise BadRequestError(f"Failed to transcribe audio: {str(e)}")
         
         if response.status_code != 200:
-            raise HTTPException(status_code=500, detail=response.text)
+            raise ValueError(f"Khaya API returned status {response.status_code}: {response.text}")
         
-        return response.json()
+        try:
+            return response.json()
+        except Exception as json_e:
+            raise ValueError(f"Failed to parse Khaya API response as JSON: {json_e.__class__.__name__}: {str(json_e) or '(no message)'}")
     
     def pick_model(self) -> ModelID:
       return random.choice(MODEL_NAMES)
