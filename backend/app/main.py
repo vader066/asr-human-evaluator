@@ -130,6 +130,9 @@ app.add_middleware(SPAFallbackMiddleware)
 # STATIC FILES
 # Mount audio files first
 AUDIO_DIR = Path("/data/audio_files")
+print("EXISTS AT STARTUP:", AUDIO_DIR.exists())
+print("ABS PATH:", AUDIO_DIR.resolve())
+
 if AUDIO_DIR.exists():
     app.mount(
         "/audio",
