@@ -1,7 +1,13 @@
 import { cn } from '#/lib/utils'
 import type { PreRecording } from '#/services/pre-recorded'
 import { ArrowDown2, Refresh2, VolumeMute } from 'iconsax-reactjs'
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react'
 import { ASRTextEditor } from './asr-text-editor'
 import AudioPlayer from './audio-player'
 
@@ -14,6 +20,10 @@ export const RecordingList = forwardRef<
   { recordings: PreRecording[] }
 >(function RecordingList({ recordings }, ref) {
   const editorsRef = useRef<Map<string, { getTokens: () => any[] }>>(new Map())
+
+  useEffect(() => {
+    editorsRef.current.clear()
+  }, [recordings])
 
   useImperativeHandle(ref, () => ({
     getTokensByRecording: () => {
@@ -38,6 +48,7 @@ export const RecordingList = forwardRef<
       {recordings.map((item, index) => {
         return (
           <ListItem
+            key={item.audioSrc}
             preRecording={item}
             index={index + 1}
             lastItem={index === recordings.length - 1}

@@ -66,6 +66,12 @@ export const ASRTextEditor = forwardRef<
   const originalTokensRef = useRef<Token[]>(tokenize(fullText))
   const [tokens, setTokens] = useState<Token[]>(originalTokensRef.current)
 
+  useEffect(() => {
+    const newTokens = tokenize(fullText)
+    originalTokensRef.current = newTokens
+    setTokens(newTokens)
+  }, [fullText])
+
   const firstWordIndices = new Set<number>()
 
   // find the first non-deleted word token
