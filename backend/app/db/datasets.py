@@ -1,8 +1,9 @@
 import soundfile as sf
 from pathlib import Path
-from datasets import load_dataset
+from datasets import load_dataset, Audio
 import logging
 import asyncpg
+import shutil
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,7 @@ async def load_datasets_to_db(pool: asyncpg.Pool) -> None:
 
             try:
                 dataset = load_dataset(dataset_name, split="train")
+                dataset = dataset.cast_column("audio", Audio(decode=False))
             except Exception as e:
                 logger.error(f"Failed to load {dataset_name}: {e}")
                 continue
@@ -43,16 +45,21 @@ async def load_datasets_to_db(pool: asyncpg.Pool) -> None:
 
                     # write audio to persistent storage only if not already there
                     if not audio_path.exists():
-                        decoder = row["audio"]
-                        audio_output = decoder[:]
-                        samples = audio_output.samples.numpy()
-                        sample_rate = audio_output.sample_rate
+                        # decoder = row["audio"]
+                        # audio_output = decoder[:]
+                        # samples = audio_output.samples.numpy()
+                        # sample_rate = audio_output.sample_rate
 
-                        # samples shape is (channels, time) — soundfile wants (time, channels)
-                        if samples.ndim > 1:
-                            samples = samples.T
+                        # # samples shape is (channels, time) — soundfile wants (time, channels)
+                        # if samples.ndim > 1:
+                        #     samples = samples.T
 
-                        sf.write(str(audio_path), samples, sample_rate)
+                        # sf.write(str(audio_path), samples, sample_rate)
+
+                        audio_info = row["audio"]
+                        source_path = audio_info["path"]
+
+                        shutil.copy(source_path, audio_path)
                         logger.info(f"Wrote audio file: {filename}")
                     else:
                         logger.info(f"Audio already exists, skipping: {filename}")
