@@ -3,7 +3,6 @@ from pathlib import Path
 from datasets import load_dataset, Audio
 import logging
 import asyncpg
-import shutil
 
 logger = logging.getLogger(__name__)
 
@@ -56,10 +55,11 @@ async def load_datasets_to_db(pool: asyncpg.Pool) -> None:
 
                         # sf.write(str(audio_path), samples, sample_rate)
 
-                        audio_info = row["audio"]
-                        source_path = audio_info["path"]
+                        audio_bytes = row["audio"]["bytes"]
 
-                        shutil.copy(source_path, audio_path)
+                        with open(audio_path, "wb") as f:
+                            f.write(audio_bytes)
+                            
                         logger.info(f"Wrote audio file: {filename}")
                     else:
                         logger.info(f"Audio already exists, skipping: {filename}")
