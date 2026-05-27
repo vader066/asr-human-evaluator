@@ -32,10 +32,12 @@ function RouteComponent() {
 
   // Convert backend task data to PreRecording format
   const recordingData: PreRecording[] | undefined = data?.tasks
-    ? data.tasks.map((task) => ({
-        audioSrc: task.sample.audio_url,
+    ? data.tasks.map((task) => {
+      const audioUrl = `/audio/${task.sample.filename}`
+      return({
+        audioSrc: audioUrl,
         output: task.sample.transcription,
-      }))
+      })})
     : undefined
 
   // Store task ID when data changes
