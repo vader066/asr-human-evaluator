@@ -11,8 +11,8 @@ import {
 import { tokensToASRResult } from '#/services/asr'
 import type { PreRecording } from '#/services/pre-recorded'
 import { createFileRoute } from '@tanstack/react-router'
-import { Send2, RotateRight, Trash } from 'iconsax-reactjs'
-import { useEffect, useRef, useState } from 'react'
+import { Send2, Trash } from 'iconsax-reactjs'
+import { useRef } from 'react'
 import { toast } from 'sonner'
 
 export const Route = createFileRoute('/app/samples')({
@@ -28,38 +28,39 @@ function RouteComponent() {
   } = useGetPreTranscriptionTask()
   const submitMutation = useSubmitPreTranscriptionEvaluation()
   const recordingListRef = useRef<RecordingListRef>(null)
-  const [currentTaskId, setCurrentTaskId] = useState<number | null>(null)
 
-  // Convert backend task data to PreRecording format
-  const recordingData: PreRecording[] | undefined = data?.tasks
+  const taskRecordings = data?.tasks
     ? data.tasks.map((task) => {
       const audioUrl = `/audio/${task.sample.filename}`
-      return({
+      return {
+        taskId: task.task_id,
         audioSrc: audioUrl,
         output: task.sample.transcription,
-      })})
+      }
+    })
     : undefined
 
-  // Store task ID when data changes
-  useEffect(() => {
-    if (data?.tasks && data.tasks.length > 0) {
-      setCurrentTaskId(data.tasks[0].task_id)
-    }
-  }, [data])
+  // Convert backend task data to PreRecording format
+  const recordingData: PreRecording[] | undefined = taskRecordings
+    ? taskRecordings.map((task) => ({
+      audioSrc: task.audioSrc,
+      output: task.output,
+    }))
+    : undefined
 
-  const handleNextTask = async () => {
-    try {
-      recordingListRef.current = null
-      await refetchTask()
-    } catch (err) {
-      const errorMsg =
-        err instanceof Error ? err.message : 'Failed to load next task'
-      toast.error(errorMsg)
-    }
-  }
+  // const handleNextTask = async () => {
+  //   try {
+  //     recordingListRef.current = null
+  //     await refetchTask()
+  //   } catch (err) {
+  //     const errorMsg =
+  //       err instanceof Error ? err.message : 'Failed to load next task'
+  //     toast.error(errorMsg)
+  //   }
+  // }
 
   const handleSubmit = async () => {
-    if (!recordingData || !recordingListRef.current || currentTaskId === null)
+    if (!recordingData || !taskRecordings || !recordingListRef.current)
       return
 
     try {
@@ -70,26 +71,40 @@ function RouteComponent() {
         return
       }
 
-      // Extract tokens from the first recording (we only have one task at a time)
-      const { tokens } = tokensByRecording[0]
-      const result = tokensToASRResult(tokens, recordingData[0].output)
+      const evaluations = tokensByRecording
+        .map(({ audioSrc, tokens }) => {
+          const task = taskRecordings.find((item) => item.audioSrc === audioSrc)
+          if (!task) return null
 
-      // Prepare evaluation data
-      const evaluation = {
-        task_id: currentTaskId,
-        reference_text: result.correctedText,
-        reference_word_count: result.correctedWordCount,
-        substitution_count: result.substitutionCount,
-        deletion_count: result.deletionCount,
-        insertion_count: result.insertionCount,
+          const result = tokensToASRResult(tokens, task.output)
+          const correctedText = result.summary.correctedText
+          const referenceWordCount = correctedText.trim()
+            ? correctedText.trim().split(/\s+/).length
+            : 0
+          const counts = result.detail.meta.counts
+
+          return {
+            task_id: task.taskId,
+            reference_text: correctedText,
+            reference_word_count: referenceWordCount,
+            // For this endpoint, both marked and replaced words are treated as substitutions.
+            substitution_count: counts.substitutions + counts.just_flagged,
+            deletion_count: counts.deletions,
+            insertion_count: counts.insertions,
+          }
+        })
+        .filter((evaluation): evaluation is NonNullable<typeof evaluation> => !!evaluation)
+
+      if (evaluations.length === 0) {
+        toast.error('No valid evaluations to submit')
+        return
       }
 
-      await submitMutation.mutateAsync([evaluation])
+      await submitMutation.mutateAsync(evaluations)
       toast.success('Evaluation submitted successfully!')
 
       // Load next task
       await refetchTask()
-      setCurrentTaskId(null)
     } catch (err) {
       const errorMsg =
         err instanceof Error ? err.message : 'Failed to submit evaluation'
@@ -99,7 +114,6 @@ function RouteComponent() {
 
   const handleClear = () => {
     recordingListRef.current = null
-    setCurrentTaskId(null)
     // Reset by refetching
     refetchTask()
   }
@@ -157,14 +171,14 @@ function RouteComponent() {
                 {submitMutation.isPending ? 'Submitting...' : 'Submit'}
                 <Send2 variant="Broken" size={24} />
               </button>
-              <button
+              {/* <button
                 onClick={handleNextTask}
                 disabled={isLoading || submitMutation.isPending}
                 className="px-5 py-2 rounded-xl flex items-center gap-2 border-b-black/30 border-b-3! w-fit bg-blue-600 font-bold cursor-pointer text-white disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next Task
                 <RotateRight variant="Broken" size={20} />
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
