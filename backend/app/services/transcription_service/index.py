@@ -2,6 +2,7 @@ from uuid import UUID
 from typing import Any
 import io
 import tempfile
+from mutagen._file import File
 import os
 import logging
 import subprocess
@@ -164,10 +165,10 @@ class TranscriptionService:
     
     def _getAudioDuration(self, audio: bytes) -> float:
         """Extract audio duration in seconds from bytes."""
-        audio_stream = io.BytesIO(audio)
-        y, sr = librosa.load(audio_stream, sr=None)
-        duration_seconds = float(librosa.get_duration(y=y, sr=sr))
-        return duration_seconds
+        audio_file = File(io.BytesIO(audio))
+        if audio_file is None:
+            raise ValueError("Could not determine audio duration: unrecognised format")
+        return audio_file.info.length  # seconds as float
     
     
     # Get transcription of a random model and store transcription and audio records in the database
