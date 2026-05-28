@@ -84,6 +84,7 @@ function RouteComponent() {
         {
           predictionId: prediction.predictionId,
           isCorrect: true,
+          actualSentimentId: prediction.predictedSentimentId, // Actual sentiment is same as predicted since it's correct
         },
         {
           onSuccess: () => {
