@@ -53,15 +53,18 @@ function RouteComponent() {
     try {
       const tokens = editorRef.current.getTokens()
       const result = tokensToASRResult(tokens, fullText)
+      const originalText = result.summary.originalText
+      const referenceWordCount = result.detail.meta.totalWords
+      const counts = result.detail.meta.counts
 
       await submitMutation.mutateAsync(
         {
           transcriptionId,
-          referenceText: result.correctedText,
-          referenceWordCount: result.correctedWordCount,
-          substitutionCount: result.substitutionCount,
-          deletionCount: result.deletionCount,
-          insertionCount: result.insertionCount,
+          referenceText: originalText,
+          referenceWordCount,
+          substitutionCount: counts.substitutions + counts.just_flagged,
+          deletionCount: counts.deletions,
+          insertionCount: counts.insertions,
         },
         {
           onSuccess: () => {
