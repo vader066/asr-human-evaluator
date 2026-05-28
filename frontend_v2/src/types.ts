@@ -18,26 +18,26 @@ export type Token =
       deleted: boolean
     }
 
-type MarkedToken = {
+export type MarkedToken = {
   text: string
   index: number // position in original
 }
 
-interface ASRSummary {
+export interface ASRSummary {
   originalText: string
   correctedText: string
   flaggedWords: MarkedToken[]
   flaggedCount: number
 }
 
-type TokenDiff =
+export type TokenDiff =
   | { type: 'correct'; text: string }
   | { type: 'just_flagged'; text: string } // wrong but user hasn't decided how yet
   | { type: 'substitution'; original: string; replacement: string } // wrong + replaced
   | { type: 'deletion'; text: string } // wrong + deleted
   | { type: 'insertion'; text: string } // new word added
 
-interface ASRDetailedComparison {
+export interface ASRDetailedComparison {
   meta: {
     createdAt: string
     originalText: string

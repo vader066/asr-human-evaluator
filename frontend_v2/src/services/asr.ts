@@ -1,3 +1,4 @@
+import type { ASRDetailedComparison, ASRSummary, MarkedToken, Token, TokenDiff } from '#/types';
 import jsPDF from 'jspdf'
 
 export function tokensToASRResult(
