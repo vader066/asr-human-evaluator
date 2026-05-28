@@ -29,6 +29,11 @@ WORKDIR /app/backend
 # Install goose binary
 COPY --from=goose-builder /go/bin/goose /usr/local/bin/goose
 
+# System dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+    
 # Python deps
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
