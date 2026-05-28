@@ -124,7 +124,7 @@ function RouteComponent() {
         className="w-full pt-20 rounded-b-[48px] mb-7 flex h-fit bg-[#e0cefd]/70 overflow-hidden flex-col pb-14 gap-6 border-b border-black/10 p-6"
       >
         <h1 className="lg:text-6xl md:text-5xl sm:text-4xl text-3xl mt-16 text-center font-uber text-black/70 font-bold">
-          Pre-Transcribed Samples
+          Pre-Transcribed Samples and more
         </h1>
         <p className="text-black/50 lg:text-base sm:text-sm text-xs text-center font-medium leading-widest tracking-wide">
           Here you can review and refine{' '}
