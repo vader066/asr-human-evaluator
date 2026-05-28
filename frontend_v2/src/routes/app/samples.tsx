@@ -77,13 +77,13 @@ function RouteComponent() {
           if (!task) return null
 
           const result = tokensToASRResult(tokens, task.output)
-          const originalText = result.summary.originalText
-          const referenceWordCount = result.detail.meta.totalWords
+          const correctedText = result.summary.correctedText
+          const referenceWordCount = result.detail.meta.correctedTextCount
           const counts = result.detail.meta.counts
 
           return {
             task_id: task.taskId,
-            reference_text: originalText,
+            reference_text: correctedText,
             reference_word_count: referenceWordCount,
             // For this endpoint, both marked and replaced words are treated as substitutions.
             substitution_count: counts.substitutions + counts.just_flagged,

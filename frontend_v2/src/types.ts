@@ -50,7 +50,8 @@ export interface ASRDetailedComparison {
       substitutions: number
       deletions: number
       insertions: number
-    }
+    },
+    correctedTextCount: number
   }
   diff: TokenDiff[]
 }
