@@ -54,7 +54,7 @@ class TranscriptionService:
             logger.warning("[qwen3] audioread not installed")
 
         # ── 4. Write temp file and verify ─────────────────────────────
-        with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as tmp_file:
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.mp3') as tmp_file:
             tmp_file.write(audio)
             tmp_path = tmp_file.name
 
@@ -119,7 +119,7 @@ class TranscriptionService:
     async def qwen3FineTunedTrc(self, audio: bytes) -> str:
         model = self.qwen3_finetuned
         # Save audio bytes to temporary file
-        with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as tmp_file:
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.mp3') as tmp_file:
             tmp_file.write(audio)
             tmp_path = tmp_file.name
         
