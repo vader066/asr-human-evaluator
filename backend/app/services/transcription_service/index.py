@@ -165,26 +165,16 @@ class TranscriptionService:
     
     def _getAudioDuration(self, audio: bytes) -> float:
         """Extract audio duration in seconds from bytes."""
-        magic = audio[:4].hex()
-        name_map = {
-            "1a45dfa3": "audio.webm",
-            "4f676753": "audio.ogg",
-            "52494646": "audio.wav",
-            "664c6143": "audio.flac",
-            "494433":   "audio.mp3",
-            "fffb":     "audio.mp3",
-        }
-        filename = next((v for k, v in name_map.items() if magic.startswith(k)), "audio.webm")
-        logger.info(f"[duration] magic: {magic} → using filename hint: {filename}")
-
-        buf = io.BytesIO(audio)
-        buf.name = filename
-
-        audio_file = File(buf)
-        if audio_file is None:
-            raise ValueError(f"mutagen could not parse format | magic: {magic}")
-
-        return audio_file.info.length
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.mp3') as tmp_file:
+            tmp_file.write(audio)
+            tmp_path = tmp_file.name
+        
+        try:
+            duration = librosa.get_duration(filename=tmp_path)
+            return duration
+        finally:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
     
     
     # Get transcription of a random model and store transcription and audio records in the database
