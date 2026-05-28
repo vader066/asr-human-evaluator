@@ -7,7 +7,7 @@ import {
   useTranscribeAudio,
   useSubmitTranscriptionEvaluation,
 } from '#/hooks/useTranscription'
-import { downloadResultAsJSON, tokensToASRResult } from '#/services/asr'
+import { tokensToASRResult } from '#/services/asr'
 import { createFileRoute } from '@tanstack/react-router'
 import { Microphone, Refresh2, Send2 } from 'iconsax-reactjs'
 import { useState, useRef } from 'react'
@@ -54,7 +54,7 @@ function RouteComponent() {
       const tokens = editorRef.current.getTokens()
       const result = tokensToASRResult(tokens, fullText)
       const originalText = result.summary.originalText
-      const referenceWordCount = result.detail.meta.totalWords
+      const referenceWordCount = result.detail.meta.correctedTextCount
       const counts = result.detail.meta.counts
 
       await submitMutation.mutateAsync(

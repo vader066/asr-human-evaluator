@@ -86,8 +86,9 @@ export function tokensToASRResult(
       originalText,
       correctedText,
       wordErrorRate,
-      totalWords,
+      totalWords, // number of words in original text
       counts: { correct, just_flagged, substitutions, deletions, insertions },
+      correctedTextCount: correct + just_flagged + substitutions + insertions - deletions, // number of words in corrected text 
     },
     diff,
   }
