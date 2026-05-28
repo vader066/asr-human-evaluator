@@ -1,12 +1,8 @@
 from uuid import UUID
 from typing import Any
-import io
 import tempfile
-from mutagen._file import File
 import os
 import logging
-import subprocess
-import shutil
 
 from app.repositories.transcriptions import TranscriptionRepository
 from app.services.audio_service.index import AudioService
@@ -33,62 +29,13 @@ class TranscriptionService:
     async def qwen3BaseTrc(self, audio: bytes) -> str:
         model = self.qwen3_base
 
-        # ── 1. Validate input ──────────────────────────────────────────
-        logger.info(f"[qwen3] Audio received: {len(audio) if audio else 0} bytes")
         if not audio or len(audio) == 0:
             raise ValueError("qwen3_base model error: Empty audio bytes received")
 
-        # ── 2. Check model is loaded ───────────────────────────────────
-        logger.info(f"[qwen3] Model object: {type(model)} | is None: {model is None}")
-        if model is None:
-            raise RuntimeError("qwen3_base model error: Model is not initialized (None)")
-
-        # ── 3. Check system backends ───────────────────────────────────
-        ffmpeg_path = shutil.which("ffmpeg")
-        logger.info(f"[qwen3] ffmpeg on PATH: {ffmpeg_path}")
-
-        try:
-            import audioread
-            backends = audioread.available_backends()
-            logger.info(f"[qwen3] audioread backends: {backends}")
-        except ImportError:
-            logger.warning("[qwen3] audioread not installed")
-
-        # ── 4. Write temp file and verify ─────────────────────────────
         with tempfile.NamedTemporaryFile(delete=False, suffix='.mp3') as tmp_file:
             tmp_file.write(audio)
             tmp_path = tmp_file.name
 
-        file_size = os.path.getsize(tmp_path)
-        logger.info(f"[qwen3] Temp file: {tmp_path} | size: {file_size} bytes")
-        if file_size == 0:
-            os.unlink(tmp_path)
-            raise ValueError("qwen3_base model error: Written temp file is 0 bytes")
-
-        # ── 5. Probe the audio file with ffmpeg ────────────────────────
-        if ffmpeg_path:
-            try:
-                probe = subprocess.run(
-                    ["ffprobe", "-v", "error", "-show_entries",
-                     "format=format_name,duration,size", "-of", "default=noprint_wrappers=1", tmp_path],
-                    capture_output=True, text=True, timeout=10
-                )
-                logger.info(f"[qwen3] ffprobe stdout: {probe.stdout.strip()}")
-                if probe.stderr:
-                    logger.warning(f"[qwen3] ffprobe stderr: {probe.stderr.strip()}")
-            except Exception as probe_err:
-                logger.warning(f"[qwen3] ffprobe failed: {probe_err}")
-        else:
-            logger.warning("[qwen3] ffprobe skipped — ffmpeg not on PATH")
-
-        # ── 6. Try librosa read as sanity check ──────────────────────
-        try:
-            duration = librosa.get_duration(filename=tmp_path)
-            logger.info(f"[qwen3] librosa read OK | duration: {duration} seconds")
-        except Exception as lr_err:
-            logger.warning(f"[qwen3] librosa read failed: {lr_err.__class__.__name__}: {lr_err}")
-
-        # ── 7. Transcribe ──────────────────────────────────────────────
         try:
             logger.info("[qwen3] Calling model.transcribe()...")
             results = model.transcribe(audio=tmp_path, language=None)
@@ -106,8 +53,7 @@ class TranscriptionService:
                 f"[qwen3] transcribe() failed\n"
                 f"  exception type : {inner_e.__class__.__name__}\n"
                 f"  message        : {str(inner_e) or '(no message)'}\n"
-                f"  tmp_path       : {tmp_path}\n"
-                f"  file_size      : {file_size}",
+                f"  tmp_path       : {tmp_path}\n",
                 exc_info=True
             )
             raise ValueError(f"qwen3_base model error: {inner_e.__class__.__name__}: {str(inner_e) or '(no message)'}")
@@ -116,6 +62,7 @@ class TranscriptionService:
             if os.path.exists(tmp_path):
                 os.unlink(tmp_path)
                 logger.info(f"[qwen3] Temp file cleaned up: {tmp_path}")
+
     
     async def qwen3FineTunedTrc(self, audio: bytes) -> str:
         model = self.qwen3_finetuned
@@ -180,7 +127,7 @@ class TranscriptionService:
     # Get transcription of a random model and store transcription and audio records in the database
     async def GetRandModelTrc(self, audio: bytes, user_id: UUID) -> TranscriptionResponse:
         # TEMP_DEBUG_ONLY: Force use of qwen3_base model for logging
-        model = "qwen3_base"  # TEMP: was self.pick_model()
+        model = self.pick_model()
 
         #make transcription from chosen model
         transcription: str
