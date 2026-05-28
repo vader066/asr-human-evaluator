@@ -165,32 +165,26 @@ class TranscriptionService:
     
     def _getAudioDuration(self, audio: bytes) -> float:
         """Extract audio duration in seconds from bytes."""
-            # Log the magic bytes to identify real format
-        magic = audio[:12].hex()
-        logger.info(f"[duration] audio size: {len(audio)} bytes | magic: {magic}")
-
-        # Known magic byte signatures
-        sigs = {
-            "fffb": "mp3", "fff3": "mp3", "fff2": "mp3",
-            "494433": "mp3 (ID3 tag)",
-            "52494646": "wav (RIFF)",
-            "4f676753": "ogg",
-            "1a45dfa3": "webm",
-            "664c6143": "flac",
-            "000000": "possibly m4a/mp4",
+        magic = audio[:4].hex()
+        name_map = {
+            "1a45dfa3": "audio.webm",
+            "4f676753": "audio.ogg",
+            "52494646": "audio.wav",
+            "664c6143": "audio.flac",
+            "494433":   "audio.mp3",
+            "fffb":     "audio.mp3",
         }
-        detected = next((v for k, v in sigs.items() if magic.startswith(k)), "unknown")
-        logger.info(f"[duration] detected format by magic bytes: {detected}")
+        filename = next((v for k, v in name_map.items() if magic.startswith(k)), "audio.webm")
+        logger.info(f"[duration] magic: {magic} → using filename hint: {filename}")
 
-        # Give mutagen a filename hint
         buf = io.BytesIO(audio)
-        buf.name = "audio.mp3"  # hint helps mutagen pick the right parser
+        buf.name = filename
 
         audio_file = File(buf)
-        logger.info(f"[duration] mutagen result: {audio_file}")
         if audio_file is None:
-            raise ValueError("Could not determine audio duration: unrecognised format")
-        return audio_file.info.length  # seconds as float
+            raise ValueError(f"mutagen could not parse format | magic: {magic}")
+
+        return audio_file.info.length
     
     
     # Get transcription of a random model and store transcription and audio records in the database
