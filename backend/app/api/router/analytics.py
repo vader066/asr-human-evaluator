@@ -1,6 +1,9 @@
 from fastapi import APIRouter, Depends, Query
 from uuid import UUID
+from pydantic import BaseModel
+from typing import List
 from app.api.dependencies import get_analytics_service, requireAdminRole
+from app.db.deps import get_connection
 from app.schemas.auth import UserContext
 from app.schemas.analytics import (
     Granularity,
@@ -14,8 +17,36 @@ from app.schemas.analytics import (
     PerClassRecallResponse,
 )
 from app.services.analytics_service.index import AnalyticsService
+import asyncpg
+
+class ModelResponse(BaseModel):
+    id: str
+    name: str
 
 router = APIRouter(prefix="/api/stats", tags=["analytics"])
+
+
+# ==================== MODELS ENDPOINT ====================
+
+@router.get(
+    "/models",
+    response_model=List[ModelResponse],
+    summary="Get Available Models",
+    description="Get list of all available ASR and sentiment models.",
+)
+async def get_available_models(
+    user: UserContext = Depends(requireAdminRole),
+    conn: asyncpg.Connection = Depends(get_connection),
+):
+    """
+    Get all available models for analytics.
+    
+    Returns:
+    - id: Model identifier (UUID or string)
+    - name: Human-readable model name
+    """
+    rows = await conn.fetch("SELECT id, name FROM models ORDER BY created_at ASC")
+    return [{"id": row["id"], "name": row["name"]} for row in rows]
 
 
 # ==================== TRANSCRIPTION ENDPOINTS ====================
