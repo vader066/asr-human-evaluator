@@ -23,6 +23,8 @@ tags:
     description: Sentiment prediction and evaluation endpoints
   - name: Pre-transcription Tasks
     description: Pre-transcribed sample evaluation endpoints
+  - name: Analytics
+    description: Dashboard analytics and statistics endpoints
 
 paths:
   #Authentication Endpoints
@@ -472,6 +474,378 @@ paths:
         "422":
           description: Validation error
 
+  #Analytics Endpoints
+
+  /api/stats/transcription/period-accuracy:
+    get:
+      tags:
+        - Analytics
+      summary: "T1: Transcription Period Accuracy KPI"
+      description: Overall transcription accuracy for a model within a period
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: model_id
+          in: query
+          required: true
+          description: Model ID (UUID)
+          schema:
+            type: string
+            format: uuid
+        - name: period_start
+          in: query
+          required: true
+          description: Period start date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-01-01"
+        - name: period_end
+          in: query
+          required: true
+          description: Period end date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-03-31"
+      responses:
+        "200":
+          description: Period accuracy retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PeriodAccuracyResponse"
+        "401":
+          description: Unauthorized
+        "422":
+          description: Validation error
+
+  /api/stats/transcription/accuracy-trend:
+    get:
+      tags:
+        - Analytics
+      summary: "T2: Transcription Accuracy Trend Line Chart"
+      description: Transcription accuracy grouped by time granularity
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: model_id
+          in: query
+          required: true
+          description: Model ID (UUID)
+          schema:
+            type: string
+            format: uuid
+        - name: period_start
+          in: query
+          required: true
+          description: Period start date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-01-01"
+        - name: period_end
+          in: query
+          required: true
+          description: Period end date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-06-30"
+        - name: granularity
+          in: query
+          required: true
+          description: Time granularity for bucketing
+          schema:
+            type: string
+            enum: [week, month, quarter]
+            example: month
+      responses:
+        "200":
+          description: Accuracy trend retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccuracyTrendResponse"
+        "401":
+          description: Unauthorized
+        "422":
+          description: Validation error
+
+  /api/stats/transcription/accuracy-by-duration:
+    get:
+      tags:
+        - Analytics
+      summary: "T3: Transcription Accuracy by Duration"
+      description: Transcription accuracy grouped by audio duration buckets
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: model_id
+          in: query
+          required: true
+          description: Model ID (UUID)
+          schema:
+            type: string
+            format: uuid
+        - name: period_start
+          in: query
+          required: true
+          description: Period start date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-01-01"
+        - name: period_end
+          in: query
+          required: true
+          description: Period end date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-03-31"
+        - name: bucket_width_seconds
+          in: query
+          required: false
+          description: Duration bucket width in seconds
+          schema:
+            type: integer
+            minimum: 1
+            default: 5
+      responses:
+        "200":
+          description: Accuracy by duration retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccuracyByDurationResponse"
+        "401":
+          description: Unauthorized
+        "422":
+          description: Validation error
+
+  /api/stats/transcription/error-breakdown:
+    get:
+      tags:
+        - Analytics
+      summary: "T4: Transcription Error Breakdown"
+      description: Proportion of error types (substitutions, deletions, insertions)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: model_id
+          in: query
+          required: true
+          description: Model ID (UUID)
+          schema:
+            type: string
+            format: uuid
+        - name: period_start
+          in: query
+          required: true
+          description: Period start date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-01-01"
+        - name: period_end
+          in: query
+          required: true
+          description: Period end date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-03-31"
+      responses:
+        "200":
+          description: Error breakdown retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBreakdownResponse"
+        "401":
+          description: Unauthorized
+        "422":
+          description: Validation error
+
+  /api/stats/transcription/accuracy-distribution:
+    get:
+      tags:
+        - Analytics
+      summary: "T5: Transcription Accuracy Distribution"
+      description: Statistical distribution of transcription accuracy scores (box plot data)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: model_id
+          in: query
+          required: true
+          description: Model ID (UUID)
+          schema:
+            type: string
+            format: uuid
+        - name: period_start
+          in: query
+          required: true
+          description: Period start date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-01-01"
+        - name: period_end
+          in: query
+          required: true
+          description: Period end date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-03-31"
+      responses:
+        "200":
+          description: Accuracy distribution retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccuracyDistributionResponse"
+        "401":
+          description: Unauthorized
+        "422":
+          description: Validation error
+
+  /api/stats/sentiment/period-accuracy:
+    get:
+      tags:
+        - Analytics
+      summary: "S1: Sentiment Period Accuracy KPI"
+      description: Overall sentiment prediction accuracy with lowest performing class
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: model_id
+          in: query
+          required: true
+          description: Model ID (UUID)
+          schema:
+            type: string
+            format: uuid
+        - name: period_start
+          in: query
+          required: true
+          description: Period start date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-01-01"
+        - name: period_end
+          in: query
+          required: true
+          description: Period end date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-03-31"
+      responses:
+        "200":
+          description: Sentiment period accuracy retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentimentPeriodAccuracyResponse"
+        "401":
+          description: Unauthorized
+        "422":
+          description: Validation error
+
+  /api/stats/sentiment/accuracy-trend:
+    get:
+      tags:
+        - Analytics
+      summary: "S2: Sentiment Accuracy Trend Line Chart"
+      description: Sentiment prediction accuracy grouped by time granularity
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: model_id
+          in: query
+          required: true
+          description: Model ID (UUID)
+          schema:
+            type: string
+            format: uuid
+        - name: period_start
+          in: query
+          required: true
+          description: Period start date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-01-01"
+        - name: period_end
+          in: query
+          required: true
+          description: Period end date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-06-30"
+        - name: granularity
+          in: query
+          required: true
+          description: Time granularity for bucketing
+          schema:
+            type: string
+            enum: [week, month, quarter]
+            example: month
+      responses:
+        "200":
+          description: Sentiment accuracy trend retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentimentAccuracyTrendResponse"
+        "401":
+          description: Unauthorized
+        "422":
+          description: Validation error
+
+  /api/stats/sentiment/accuracy-by-class:
+    get:
+      tags:
+        - Analytics
+      summary: "S3: Sentiment Per-Class Recall"
+      description: Recall for each sentiment class sorted by recall ascending
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: model_id
+          in: query
+          required: true
+          description: Model ID (UUID)
+          schema:
+            type: string
+            format: uuid
+        - name: period_start
+          in: query
+          required: true
+          description: Period start date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-01-01"
+        - name: period_end
+          in: query
+          required: true
+          description: Period end date (ISO 8601)
+          schema:
+            type: string
+            example: "2025-03-31"
+        - name: threshold
+          in: query
+          required: false
+          description: Threshold percentage for "struggling" zone
+          schema:
+            type: number
+            format: float
+            minimum: 0
+            maximum: 100
+            default: 70.0
+      responses:
+        "200":
+          description: Per-class recall retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PerClassRecallResponse"
+        "401":
+          description: Unauthorized
+        "422":
+          description: Validation error
+
 components:
   securitySchemes:
     BearerAuth:
@@ -661,3 +1035,315 @@ components:
         submitted_at:
           type: string
           format: date-time
+
+    # Analytics Schemas - Transcription
+
+    PeriodAccuracyResponse:
+      type: object
+      properties:
+        model_id:
+          type: string
+          format: uuid
+        period_start:
+          type: string
+          example: "2025-01-01"
+        period_end:
+          type: string
+          example: "2025-03-31"
+        period_accuracy:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Mean accuracy percentage (0-100)
+        evaluation_count:
+          type: integer
+          description: Number of evaluations in the period
+
+    AccuracyTrendDataPoint:
+      type: object
+      properties:
+        bucket:
+          type: string
+          format: date-time
+          description: Bucket start timestamp
+        avg_accuracy:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+        evaluation_count:
+          type: integer
+
+    AccuracyTrendResponse:
+      type: object
+      properties:
+        model_id:
+          type: string
+          format: uuid
+        granularity:
+          type: string
+          enum: [week, month, quarter]
+        period_start:
+          type: string
+          example: "2025-01-01"
+        period_end:
+          type: string
+          example: "2025-06-30"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccuracyTrendDataPoint"
+
+    AccuracyByDurationDataPoint:
+      type: object
+      properties:
+        bucket_start:
+          type: integer
+          description: Start of duration bucket in seconds
+        avg_accuracy:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+        evaluation_count:
+          type: integer
+
+    AccuracyByDurationResponse:
+      type: object
+      properties:
+        model_id:
+          type: string
+          format: uuid
+        bucket_width_seconds:
+          type: integer
+          default: 5
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccuracyByDurationDataPoint"
+
+    ErrorBreakdownResponse:
+      type: object
+      properties:
+        model_id:
+          type: string
+          format: uuid
+        period_start:
+          type: string
+          example: "2025-01-01"
+        period_end:
+          type: string
+          example: "2025-03-31"
+        total_errors:
+          type: integer
+        substitution_ratio:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Percentage of errors that are substitutions
+        deletion_ratio:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Percentage of errors that are deletions
+        insertion_ratio:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Percentage of errors that are insertions
+
+    AccuracyDistributionResponse:
+      type: object
+      properties:
+        model_id:
+          type: string
+          format: uuid
+        period_start:
+          type: string
+          example: "2025-01-01"
+        period_end:
+          type: string
+          example: "2025-03-31"
+        evaluation_count:
+          type: integer
+        min:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Minimum accuracy score
+        q1:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: 25th percentile (Q1)
+        median:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: 50th percentile (median)
+        q3:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: 75th percentile (Q3)
+        max:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Maximum accuracy score
+        mean:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Mean accuracy
+        iqr:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          description: Interquartile range (Q3 - Q1)
+        outliers:
+          type: array
+          items:
+            type: number
+            format: float
+          description: Individual accuracy scores outside outlier bounds
+
+    # Analytics Schemas - Sentiment
+
+    LowestClassInfo:
+      type: object
+      properties:
+        sentiment_label:
+          type: string
+        recall:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 100
+        evaluation_count:
+          type: integer
+
+    SentimentPeriodAccuracyResponse:
+      type: object
+      properties:
+        model_id:
+          type: string
+          format: uuid
+        period_start:
+          type: string
+          example: "2025-01-01"
+        period_end:
+          type: string
+          example: "2025-03-31"
+        period_accuracy:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+        evaluation_count:
+          type: integer
+        lowest_class:
+          nullable: true
+          $ref: "#/components/schemas/LowestClassInfo"
+
+    SentimentAccuracyTrendDataPoint:
+      type: object
+      properties:
+        bucket:
+          type: string
+          format: date-time
+        accuracy:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 100
+        evaluation_count:
+          type: integer
+
+    SentimentAccuracyTrendResponse:
+      type: object
+      properties:
+        model_id:
+          type: string
+          format: uuid
+        granularity:
+          type: string
+          enum: [week, month, quarter]
+        period_start:
+          type: string
+          example: "2025-01-01"
+        period_end:
+          type: string
+          example: "2025-06-30"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SentimentAccuracyTrendDataPoint"
+
+    PerClassRecallDataPoint:
+      type: object
+      properties:
+        sentiment_label:
+          type: string
+        recall:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 100
+        correct:
+          type: integer
+          description: Number of correct predictions for this class
+        total:
+          type: integer
+          description: Total evaluations for this class
+        below_threshold:
+          type: boolean
+          description: Whether recall is below the threshold parameter
+
+    PerClassRecallResponse:
+      type: object
+      properties:
+        model_id:
+          type: string
+          format: uuid
+        period_start:
+          type: string
+          example: "2025-01-01"
+        period_end:
+          type: string
+          example: "2025-03-31"
+        threshold:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 100
+          default: 70.0
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PerClassRecallDataPoint"

@@ -18,6 +18,7 @@ from app.services.transcription_service.index import TranscriptionService
 from app.services.audio_service.index import AudioService
 from app.services.sentiment_service.index import SentimentService
 from app.services.pre_transriptions_service.index import PreTranscriptionService
+from app.services.analytics_service.index import AnalyticsService
 from app.core.config import settings
 import asyncpg
 
@@ -67,6 +68,11 @@ async def get_pre_transcription_service(
     pre_trans_repo = PreTranscriptionRepository(conn)
     user_repo = UserRepository(conn)
     return PreTranscriptionService(pre_trans_repo, user_repo)
+
+async def get_analytics_service(
+    conn: asyncpg.Connection = Depends(get_connection)
+) -> AnalyticsService:
+    return AnalyticsService(conn)
 
 ALGORITHM = settings.ALGORITHM
 
