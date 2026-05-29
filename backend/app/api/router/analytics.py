@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Query
 from uuid import UUID
-from app.api.dependencies import get_analytics_service, getCurrentUser
+from app.api.dependencies import get_analytics_service, requireAdminRole
 from app.schemas.auth import UserContext
 from app.schemas.analytics import (
     Granularity,
@@ -30,7 +30,7 @@ async def get_transcription_period_accuracy(
     model_id: UUID = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
-    user: UserContext = Depends(getCurrentUser),
+    user: UserContext = Depends(requireAdminRole),
     service: AnalyticsService = Depends(get_analytics_service),
 ):
     """
@@ -54,7 +54,7 @@ async def get_transcription_accuracy_trend(
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     granularity: Granularity = Query(..., description="Time granularity (week/month/quarter)"),
-    user: UserContext = Depends(getCurrentUser),
+    user: UserContext = Depends(requireAdminRole),
     service: AnalyticsService = Depends(get_analytics_service),
 ):
     """
@@ -76,7 +76,7 @@ async def get_transcription_accuracy_by_duration(
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     bucket_width_seconds: int = Query(5, ge=1, description="Duration bucket width in seconds"),
-    user: UserContext = Depends(getCurrentUser),
+    user: UserContext = Depends(requireAdminRole),
     service: AnalyticsService = Depends(get_analytics_service),
 ):
     """
@@ -99,7 +99,7 @@ async def get_transcription_error_breakdown(
     model_id: UUID = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
-    user: UserContext = Depends(getCurrentUser),
+    user: UserContext = Depends(requireAdminRole),
     service: AnalyticsService = Depends(get_analytics_service),
 ):
     """
@@ -121,7 +121,7 @@ async def get_transcription_accuracy_distribution(
     model_id: UUID = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
-    user: UserContext = Depends(getCurrentUser),
+    user: UserContext = Depends(requireAdminRole),
     service: AnalyticsService = Depends(get_analytics_service),
 ):
     """
@@ -144,7 +144,7 @@ async def get_sentiment_period_accuracy(
     model_id: UUID = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
-    user: UserContext = Depends(getCurrentUser),
+    user: UserContext = Depends(requireAdminRole),
     service: AnalyticsService = Depends(get_analytics_service),
 ):
     """
@@ -169,7 +169,7 @@ async def get_sentiment_accuracy_trend(
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     granularity: Granularity = Query(..., description="Time granularity (week/month/quarter)"),
-    user: UserContext = Depends(getCurrentUser),
+    user: UserContext = Depends(requireAdminRole),
     service: AnalyticsService = Depends(get_analytics_service),
 ):
     """
@@ -191,7 +191,7 @@ async def get_sentiment_accuracy_by_class(
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     threshold: float = Query(70.0, ge=0, le=100, description="Threshold percentage for 'struggling' zone"),
-    user: UserContext = Depends(getCurrentUser),
+    user: UserContext = Depends(requireAdminRole),
     service: AnalyticsService = Depends(get_analytics_service),
 ):
     """

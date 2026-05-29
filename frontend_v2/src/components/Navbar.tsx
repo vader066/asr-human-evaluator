@@ -1,10 +1,13 @@
 import { cn } from '#/lib/utils'
-import { Headphone, Microphone, Teacher, Smileys } from 'iconsax-reactjs'
+import { Headphone, Microphone, Teacher, Smileys, Chart1 } from 'iconsax-reactjs'
 import { useLocation } from '@tanstack/react-router'
+import { useAuth } from '#/providers/auth-provider'
 
 export function Navbar() {
   const { pathname } = useLocation()
-  const tabs = [
+  const { user } = useAuth()
+
+  const baseTabs = [
     {
       lable: 'Samples',
       href: '/app/samples',
@@ -26,6 +29,19 @@ export function Navbar() {
       icon: <Teacher size={16} variant="Broken" />,
     },
   ]
+
+  const adminTabs =
+    user?.role === 'admin'
+      ? [
+          {
+            lable: 'Analytics',
+            href: '/app/analytics',
+            icon: <Chart1 size={16} variant="Broken" />,
+          },
+        ]
+      : []
+
+  const tabs = [...baseTabs, ...adminTabs]
   return (
     <div className="fixed z-9999 top-6.25 w-full mb-4 flex items-center font-medium text-[#230c33]/70 justify-center">
       <div className="bg-white rounded-[26px]">

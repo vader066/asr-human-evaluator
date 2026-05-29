@@ -114,3 +114,13 @@ def getContextUserFromToken(payload: dict[str, Any]) -> UserContext:
         role=role,
         email=email
     )
+
+
+async def requireAdminRole(user: UserContext = Depends(getCurrentUser)) -> UserContext:
+    """
+    Dependency to enforce admin-only access.
+    Raises AuthorizationError if user is not an admin.
+    """
+    if user.role != UserRole.ADMIN:
+        raise AuthorizationError("Admin access required")
+    return user
