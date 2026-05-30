@@ -42,12 +42,12 @@ class AnalyticsService:
         SELECT
           COUNT(*)                                                        AS evaluation_count,
           ROUND(
-            AVG(
+            (AVG(
               GREATEST(0,
                 1.0 - (te.substitution_count + te.deletion_count + te.insertion_count)::FLOAT
                       / NULLIF(te.reference_word_count, 0)
               )
-            ) * 100,
+            ) * 100)::NUMERIC,
           2)                                                              AS period_accuracy
         FROM transcription_evaluations te
         JOIN transcriptions t ON t.id = te.transcription_id
@@ -83,12 +83,12 @@ class AnalyticsService:
           DATE_TRUNC('{granularity.value}', te.evaluated_at)             AS bucket,
           COUNT(*)                                                        AS evaluation_count,
           ROUND(
-            AVG(
+            (AVG(
               GREATEST(0,
                 1.0 - (te.substitution_count + te.deletion_count + te.insertion_count)::FLOAT
                       / NULLIF(te.reference_word_count, 0)
               )
-            ) * 100,
+            ) * 100)::NUMERIC,
           2)                                                              AS avg_accuracy
         FROM transcription_evaluations te
         JOIN transcriptions t ON t.id = te.transcription_id
@@ -131,12 +131,12 @@ class AnalyticsService:
           FLOOR(af.duration_seconds / $4::INT) * $4::INT                 AS bucket_start,
           COUNT(*)                                                        AS evaluation_count,
           ROUND(
-            AVG(
+            (AVG(
               GREATEST(0,
                 1.0 - (te.substitution_count + te.deletion_count + te.insertion_count)::FLOAT
                       / NULLIF(te.reference_word_count, 0)
               )
-            ) * 100,
+            ) * 100)::NUMERIC,
           2)                                                              AS avg_accuracy
         FROM transcription_evaluations te
         JOIN transcriptions t  ON t.id  = te.transcription_id
@@ -312,7 +312,7 @@ class AnalyticsService:
           SELECT
             COUNT(*)                                                      AS evaluation_count,
             ROUND(
-              SUM(se.is_correct::INT)::FLOAT / NULLIF(COUNT(*), 0) * 100,
+              (SUM(se.is_correct::INT)::FLOAT / NULLIF(COUNT(*), 0) * 100)::NUMERIC,
             2)                                                            AS period_accuracy
           FROM sentiment_evaluations se
           JOIN sentiment_predictions sp ON sp.id = se.prediction_id
@@ -325,8 +325,8 @@ class AnalyticsService:
             sl.name                                                       AS sentiment_label,
             COUNT(*)                                                      AS class_count,
             ROUND(
-              SUM(CASE WHEN se.is_correct THEN 1 ELSE 0 END)::FLOAT
-              / NULLIF(COUNT(*), 0) * 100,
+              (SUM(CASE WHEN se.is_correct THEN 1 ELSE 0 END)::FLOAT
+              / NULLIF(COUNT(*), 0) * 100)::NUMERIC,
             2)                                                            AS recall
           FROM sentiment_evaluations se
           JOIN sentiment_predictions sp ON sp.id  = se.prediction_id
@@ -389,7 +389,7 @@ class AnalyticsService:
           DATE_TRUNC('{granularity.value}', se.evaluated_at)             AS bucket,
           COUNT(*)                                                        AS evaluation_count,
           ROUND(
-            SUM(se.is_correct::INT)::FLOAT / NULLIF(COUNT(*), 0) * 100,
+            (SUM(se.is_correct::INT)::FLOAT / NULLIF(COUNT(*), 0) * 100)::NUMERIC,
           2)                                                              AS accuracy
         FROM sentiment_evaluations se
         JOIN sentiment_predictions sp ON sp.id = se.prediction_id
@@ -433,8 +433,8 @@ class AnalyticsService:
           COUNT(*)                                                        AS total,
           SUM(CASE WHEN se.is_correct THEN 1 ELSE 0 END)                 AS correct,
           ROUND(
-            SUM(CASE WHEN se.is_correct THEN 1 ELSE 0 END)::FLOAT
-            / NULLIF(COUNT(*), 0) * 100,
+            (SUM(CASE WHEN se.is_correct THEN 1 ELSE 0 END)::FLOAT
+            / NULLIF(COUNT(*), 0) * 100)::NUMERIC,
           2)                                                              AS recall
         FROM sentiment_evaluations se
         JOIN sentiment_predictions sp ON sp.id  = se.prediction_id
