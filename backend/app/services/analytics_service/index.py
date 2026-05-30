@@ -1,4 +1,3 @@
-from uuid import UUID
 from datetime import datetime
 from typing import Optional, List
 import asyncpg
@@ -34,7 +33,7 @@ class AnalyticsService:
 
     async def get_transcription_period_accuracy(
         self,
-        model_id: UUID,
+        model_id: str,
         period_start: str,
         period_end: str,
     ) -> PeriodAccuracyResponse:
@@ -69,7 +68,7 @@ class AnalyticsService:
 
     async def get_transcription_accuracy_trend(
         self,
-        model_id: UUID,
+        model_id: str,
         period_start: str,
         period_end: str,
         granularity: Granularity,
@@ -121,7 +120,7 @@ class AnalyticsService:
 
     async def get_transcription_accuracy_by_duration(
         self,
-        model_id: UUID,
+        model_id: str,
         period_start: str,
         period_end: str,
         bucket_width_seconds: int = 5,
@@ -168,7 +167,7 @@ class AnalyticsService:
 
     async def get_transcription_error_breakdown(
         self,
-        model_id: UUID,
+        model_id: str,
         period_start: str,
         period_end: str,
     ) -> ErrorBreakdownResponse:
@@ -221,7 +220,7 @@ class AnalyticsService:
 
     async def get_transcription_accuracy_distribution(
         self,
-        model_id: UUID,
+        model_id: str,
         period_start: str,
         period_end: str,
     ) -> AccuracyDistributionResponse:
@@ -303,7 +302,7 @@ class AnalyticsService:
 
     async def get_sentiment_period_accuracy(
         self,
-        model_id: UUID,
+        model_id: str,
         period_start: str,
         period_end: str,
     ) -> SentimentPeriodAccuracyResponse:
@@ -375,7 +374,7 @@ class AnalyticsService:
 
     async def get_sentiment_accuracy_trend(
         self,
-        model_id: UUID,
+        model_id: str,
         period_start: str,
         period_end: str,
         granularity: Granularity,
@@ -422,7 +421,7 @@ class AnalyticsService:
 
     async def get_sentiment_accuracy_by_class(
         self,
-        model_id: UUID,
+        model_id: str,
         period_start: str,
         period_end: str,
         threshold: float = 70.0,
