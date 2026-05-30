@@ -27,7 +27,7 @@ function trendParams(
 // ─── Models ─────────────────────────────────────────────────────────────────
 
 export const fetchModels = () =>
-  api.get('/api/stats/models').then((res) => res.data)
+  api.get('/stats/models').then((res) => res.data)
 
 // ─── Transcription ──────────────────────────────────────────────────────────
 
@@ -36,14 +36,14 @@ export const fetchTranscriptionPeriodAccuracy = (
   period: PeriodState,
 ) =>
   api
-    .get('/api/stats/transcription/period-accuracy', {
+    .get('/stats/transcription/period-accuracy', {
       params: periodParams(modelId, period),
     })
     .then((res) => res.data)
 
 export const fetchAccuracyTrend = (modelId: string, period: PeriodState) =>
   api
-    .get('/api/stats/transcription/accuracy-trend', {
+    .get('/stats/transcription/accuracy-trend', {
       params: trendParams(modelId, period),
     })
     .then((res) => res.data)
@@ -53,14 +53,14 @@ export const fetchAccuracyByDuration = (
   period: PeriodState,
 ) =>
   api
-    .get('/api/stats/transcription/accuracy-by-duration', {
+    .get('/stats/transcription/accuracy-by-duration', {
       params: periodParams(modelId, period),
     })
     .then((res) => res.data)
 
 export const fetchErrorBreakdown = (modelId: string, period: PeriodState) =>
   api
-    .get('/api/stats/transcription/error-breakdown', {
+    .get('/stats/transcription/error-breakdown', {
       params: periodParams(modelId, period),
     })
     .then((res) => res.data)
@@ -70,7 +70,7 @@ export const fetchAccuracyDistribution = (
   period: PeriodState,
 ) =>
   api
-    .get('/api/stats/transcription/accuracy-distribution', {
+    .get('/stats/transcription/accuracy-distribution', {
       params: periodParams(modelId, period),
     })
     .then((res) => res.data)
@@ -82,14 +82,14 @@ export const fetchSentimentPeriodAccuracy = (
   period: PeriodState,
 ) =>
   api
-    .get('/api/stats/sentiment/period-accuracy', {
+    .get('/stats/sentiment/period-accuracy', {
       params: periodParams(modelId, period),
     })
     .then((res) => res.data)
 
 export const fetchSentimentTrend = (modelId: string, period: PeriodState) =>
   api
-    .get('/api/stats/sentiment/accuracy-trend', {
+    .get('/stats/sentiment/accuracy-trend', {
       params: trendParams(modelId, period),
     })
     .then((res) => res.data)
@@ -100,7 +100,7 @@ export const fetchPerClassRecall = (
   threshold: number = 70,
 ) =>
   api
-    .get('/api/stats/sentiment/accuracy-by-class', {
+    .get('/stats/sentiment/accuracy-by-class', {
       params: {
         ...periodParams(modelId, period),
         threshold: String(threshold),
