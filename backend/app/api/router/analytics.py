@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends, Query
-from uuid import UUID
 from pydantic import BaseModel
 from typing import List
 from app.api.dependencies import get_analytics_service, requireAdminRole
@@ -58,7 +57,7 @@ async def get_available_models(
     description="Overall transcription accuracy of a model within a selected period.",
 )
 async def get_transcription_period_accuracy(
-    model_id: UUID = Query(..., description="Model ID"),
+    model_id: str = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     user: UserContext = Depends(requireAdminRole),
@@ -81,7 +80,7 @@ async def get_transcription_period_accuracy(
     description="Transcription accuracy grouped into time buckets.",
 )
 async def get_transcription_accuracy_trend(
-    model_id: UUID = Query(..., description="Model ID"),
+    model_id: str = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     granularity: Granularity = Query(..., description="Time granularity (week/month/quarter)"),
@@ -103,7 +102,7 @@ async def get_transcription_accuracy_trend(
     description="Transcription accuracy grouped by audio duration buckets.",
 )
 async def get_transcription_accuracy_by_duration(
-    model_id: UUID = Query(..., description="Model ID"),
+    model_id: str = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     bucket_width_seconds: int = Query(5, ge=1, description="Duration bucket width in seconds"),
@@ -127,7 +126,7 @@ async def get_transcription_accuracy_by_duration(
     description="Proportion of error types (substitutions, deletions, insertions).",
 )
 async def get_transcription_error_breakdown(
-    model_id: UUID = Query(..., description="Model ID"),
+    model_id: str = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     user: UserContext = Depends(requireAdminRole),
@@ -149,7 +148,7 @@ async def get_transcription_error_breakdown(
     description="Statistical distribution of transcription accuracy scores (box plot data).",
 )
 async def get_transcription_accuracy_distribution(
-    model_id: UUID = Query(..., description="Model ID"),
+    model_id: str = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     user: UserContext = Depends(requireAdminRole),
@@ -172,7 +171,7 @@ async def get_transcription_accuracy_distribution(
     description="Overall sentiment prediction accuracy with lowest performing class.",
 )
 async def get_sentiment_period_accuracy(
-    model_id: UUID = Query(..., description="Model ID"),
+    model_id: str = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     user: UserContext = Depends(requireAdminRole),
@@ -196,7 +195,7 @@ async def get_sentiment_period_accuracy(
     description="Sentiment prediction accuracy grouped into time buckets.",
 )
 async def get_sentiment_accuracy_trend(
-    model_id: UUID = Query(..., description="Model ID"),
+    model_id: str = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     granularity: Granularity = Query(..., description="Time granularity (week/month/quarter)"),
@@ -218,7 +217,7 @@ async def get_sentiment_accuracy_trend(
     description="Recall for each sentiment class (sorted by recall ascending).",
 )
 async def get_sentiment_accuracy_by_class(
-    model_id: UUID = Query(..., description="Model ID"),
+    model_id: str = Query(..., description="Model ID"),
     period_start: str = Query(..., description="Period start (ISO 8601 date)"),
     period_end: str = Query(..., description="Period end (ISO 8601 date)"),
     threshold: float = Query(70.0, ge=0, le=100, description="Threshold percentage for 'struggling' zone"),

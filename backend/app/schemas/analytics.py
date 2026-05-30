@@ -1,6 +1,4 @@
-from datetime import datetime
 from typing import Optional, List
-from uuid import UUID
 from pydantic import BaseModel, Field
 from enum import Enum
 
@@ -16,7 +14,7 @@ class Granularity(str, Enum):
 
 class PeriodAccuracyResponse(BaseModel):
     """T1: Model Accuracy KPI Card"""
-    model_id: UUID
+    model_id: str
     period_start: str
     period_end: str
     period_accuracy: Optional[float] = Field(None, ge=0, le=100)
@@ -32,7 +30,7 @@ class AccuracyTrendDataPoint(BaseModel):
 
 class AccuracyTrendResponse(BaseModel):
     """T2: Accuracy Trend Line Chart"""
-    model_id: UUID
+    model_id: str
     granularity: Granularity
     period_start: str
     period_end: str
@@ -48,14 +46,14 @@ class AccuracyByDurationDataPoint(BaseModel):
 
 class AccuracyByDurationResponse(BaseModel):
     """T3: Accuracy by Audio Duration - Grouped Bar Chart"""
-    model_id: UUID
+    model_id: str
     bucket_width_seconds: int
     data: List[AccuracyByDurationDataPoint]
 
 
 class ErrorBreakdownResponse(BaseModel):
     """T4: Error Breakdown - Donut Charts"""
-    model_id: UUID
+    model_id: str
     period_start: str
     period_end: str
     total_errors: int
@@ -66,7 +64,7 @@ class ErrorBreakdownResponse(BaseModel):
 
 class AccuracyDistributionResponse(BaseModel):
     """T5: Accuracy Distribution - Box Plot"""
-    model_id: UUID
+    model_id: str
     period_start: str
     period_end: str
     evaluation_count: int
@@ -91,7 +89,7 @@ class LowestClassInfo(BaseModel):
 
 class SentimentPeriodAccuracyResponse(BaseModel):
     """S1: Sentiment Accuracy KPI Card"""
-    model_id: UUID
+    model_id: str
     period_start: str
     period_end: str
     period_accuracy: Optional[float] = Field(None, ge=0, le=100)
@@ -108,7 +106,7 @@ class SentimentAccuracyTrendDataPoint(BaseModel):
 
 class SentimentAccuracyTrendResponse(BaseModel):
     """S2: Sentiment Accuracy Trend Line Chart"""
-    model_id: UUID
+    model_id: str
     granularity: Granularity
     period_start: str
     period_end: str
@@ -126,7 +124,7 @@ class PerClassRecallDataPoint(BaseModel):
 
 class PerClassRecallResponse(BaseModel):
     """S3: Per-Class Sentiment Recall - Grouped Bar Chart"""
-    model_id: UUID
+    model_id: str
     period_start: str
     period_end: str
     threshold: float = Field(ge=0, le=100)
