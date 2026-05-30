@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from typing import Optional, List
 import asyncpg
 import logging
@@ -38,6 +38,8 @@ class AnalyticsService:
         period_end: str,
     ) -> PeriodAccuracyResponse:
         """T1: Period Accuracy for transcription evaluations."""
+        start_date = datetime.strptime(period_start, '%Y-%m-%d').date()
+        end_date = datetime.strptime(period_end, '%Y-%m-%d').date()
         query = """
         SELECT
           COUNT(*)                                                        AS evaluation_count,
@@ -56,7 +58,7 @@ class AnalyticsService:
           AND te.evaluated_at <= $3
         """
         
-        row = await self.conn.fetchrow(query, model_id, period_start, period_end)
+        row = await self.conn.fetchrow(query, model_id, start_date, end_date)
         
         return PeriodAccuracyResponse(
             model_id=model_id,
@@ -78,6 +80,8 @@ class AnalyticsService:
         if granularity not in [Granularity.WEEK, Granularity.MONTH, Granularity.QUARTER]:
             raise BadRequestError(f"Invalid granularity: {granularity}")
         
+        start_date = datetime.strptime(period_start, '%Y-%m-%d').date()
+        end_date = datetime.strptime(period_end, '%Y-%m-%d').date()
         query = f"""
         SELECT
           DATE_TRUNC('{granularity.value}', te.evaluated_at)             AS bucket,
@@ -99,7 +103,7 @@ class AnalyticsService:
         ORDER BY bucket ASC
         """
         
-        rows = await self.conn.fetch(query, model_id, period_start, period_end)
+        rows = await self.conn.fetch(query, model_id, start_date, end_date)
         
         data = [
             AccuracyTrendDataPoint(
@@ -126,6 +130,8 @@ class AnalyticsService:
         bucket_width_seconds: int = 5,
     ) -> AccuracyByDurationResponse:
         """T3: Accuracy by Audio Duration grouped into fixed-width buckets."""
+        start_date = datetime.strptime(period_start, '%Y-%m-%d').date()
+        end_date = datetime.strptime(period_end, '%Y-%m-%d').date()
         query = """
         SELECT
           FLOOR(af.duration_seconds / $4::INT) * $4::INT                 AS bucket_start,
@@ -148,7 +154,7 @@ class AnalyticsService:
         ORDER BY bucket_start ASC
         """
         
-        rows = await self.conn.fetch(query, model_id, period_start, period_end, bucket_width_seconds)
+        rows = await self.conn.fetch(query, model_id, start_date, end_date, bucket_width_seconds)
         
         data = [
             AccuracyByDurationDataPoint(
@@ -172,6 +178,8 @@ class AnalyticsService:
         period_end: str,
     ) -> ErrorBreakdownResponse:
         """T4: Error Breakdown - proportion of substitutions, deletions, insertions."""
+        start_date = datetime.strptime(period_start, '%Y-%m-%d').date()
+        end_date = datetime.strptime(period_end, '%Y-%m-%d').date()
         query = """
         SELECT
           SUM(te.substitution_count)                                      AS total_substitutions,
@@ -185,7 +193,7 @@ class AnalyticsService:
           AND te.evaluated_at <= $3
         """
         
-        row = await self.conn.fetchrow(query, model_id, period_start, period_end)
+        row = await self.conn.fetchrow(query, model_id, start_date, end_date)
         
         total_substitutions = row["total_substitutions"] or 0
         total_deletions = row["total_deletions"] or 0
@@ -225,6 +233,8 @@ class AnalyticsService:
         period_end: str,
     ) -> AccuracyDistributionResponse:
         """T5: Accuracy Distribution - box plot statistics."""
+        start_date = datetime.strptime(period_start, '%Y-%m-%d').date()
+        end_date = datetime.strptime(period_end, '%Y-%m-%d').date()
         query = """
         WITH scores AS (
           SELECT
@@ -262,7 +272,7 @@ class AnalyticsService:
         FROM percentiles p
         """
         
-        row = await self.conn.fetchrow(query, model_id, period_start, period_end)
+        row = await self.conn.fetchrow(query, model_id, start_date, end_date)
         
         if not row or row["evaluation_count"] == 0:
             return AccuracyDistributionResponse(
@@ -307,6 +317,8 @@ class AnalyticsService:
         period_end: str,
     ) -> SentimentPeriodAccuracyResponse:
         """S1: Period Sentiment Accuracy with lowest performing class."""
+        start_date = datetime.strptime(period_start, '%Y-%m-%d').date()
+        end_date = datetime.strptime(period_end, '%Y-%m-%d').date()
         query = """
         WITH overall AS (
           SELECT
@@ -353,7 +365,7 @@ class AnalyticsService:
         LEFT JOIN lowest l ON true
         """
         
-        row = await self.conn.fetchrow(query, model_id, period_start, period_end)
+        row = await self.conn.fetchrow(query, model_id, start_date, end_date)
         
         lowest_class = None
         if row and row["lowest_class_label"]:
@@ -384,6 +396,8 @@ class AnalyticsService:
         if granularity not in [Granularity.WEEK, Granularity.MONTH, Granularity.QUARTER]:
             raise BadRequestError(f"Invalid granularity: {granularity}")
         
+        start_date = datetime.strptime(period_start, '%Y-%m-%d').date()
+        end_date = datetime.strptime(period_end, '%Y-%m-%d').date()
         query = f"""
         SELECT
           DATE_TRUNC('{granularity.value}', se.evaluated_at)             AS bucket,
@@ -400,7 +414,7 @@ class AnalyticsService:
         ORDER BY bucket ASC
         """
         
-        rows = await self.conn.fetch(query, model_id, period_start, period_end)
+        rows = await self.conn.fetch(query, model_id, start_date, end_date)
         
         data = [
             SentimentAccuracyTrendDataPoint(
@@ -427,6 +441,8 @@ class AnalyticsService:
         threshold: float = 70.0,
     ) -> PerClassRecallResponse:
         """S3: Per-Class Sentiment Recall sorted by recall ascending."""
+        start_date = datetime.strptime(period_start, '%Y-%m-%d').date()
+        end_date = datetime.strptime(period_end, '%Y-%m-%d').date()
         query = """
         SELECT
           sl.name                                                         AS sentiment_label,
@@ -446,7 +462,7 @@ class AnalyticsService:
         ORDER BY recall ASC
         """
         
-        rows = await self.conn.fetch(query, model_id, period_start, period_end)
+        rows = await self.conn.fetch(query, model_id, start_date, end_date)
         
         data = [
             PerClassRecallDataPoint(
