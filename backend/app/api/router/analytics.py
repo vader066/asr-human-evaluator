@@ -23,7 +23,7 @@ class ModelResponse(BaseModel):
     id: str
     name: str
 
-router = APIRouter(prefix="/api/stats", tags=["analytics"])
+router = APIRouter(tags=["analytics"])
 
 
 # ==================== MODELS ENDPOINT ====================
