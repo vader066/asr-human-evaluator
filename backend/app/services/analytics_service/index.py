@@ -52,8 +52,8 @@ class AnalyticsService:
         FROM transcription_evaluations te
         JOIN transcriptions t ON t.id = te.transcription_id
         WHERE t.model_id       = $1
-          AND te.evaluated_at >= $2::DATE
-          AND te.evaluated_at <= $3::DATE
+          AND te.evaluated_at >= $2
+          AND te.evaluated_at <= $3
         """
         
         row = await self.conn.fetchrow(query, model_id, period_start, period_end)
@@ -93,8 +93,8 @@ class AnalyticsService:
         FROM transcription_evaluations te
         JOIN transcriptions t ON t.id = te.transcription_id
         WHERE t.model_id       = $1
-          AND te.evaluated_at >= $2::DATE
-          AND te.evaluated_at <= $3::DATE
+          AND te.evaluated_at >= $2
+          AND te.evaluated_at <= $3
         GROUP BY DATE_TRUNC('{granularity.value}', te.evaluated_at)
         ORDER BY bucket ASC
         """
@@ -142,8 +142,8 @@ class AnalyticsService:
         JOIN transcriptions t  ON t.id  = te.transcription_id
         JOIN audio_files af    ON af.id = t.audio_file_id
         WHERE t.model_id       = $1
-          AND te.evaluated_at >= $2::DATE
-          AND te.evaluated_at <= $3::DATE
+          AND te.evaluated_at >= $2
+          AND te.evaluated_at <= $3
         GROUP BY FLOOR(af.duration_seconds / $4::INT) * $4::INT
         ORDER BY bucket_start ASC
         """
@@ -181,8 +181,8 @@ class AnalyticsService:
         FROM transcription_evaluations te
         JOIN transcriptions t ON t.id = te.transcription_id
         WHERE t.model_id       = $1
-          AND te.evaluated_at >= $2::DATE
-          AND te.evaluated_at <= $3::DATE
+          AND te.evaluated_at >= $2
+          AND te.evaluated_at <= $3
         """
         
         row = await self.conn.fetchrow(query, model_id, period_start, period_end)
@@ -235,8 +235,8 @@ class AnalyticsService:
           FROM transcription_evaluations te
           JOIN transcriptions t ON t.id = te.transcription_id
           WHERE t.model_id       = $1
-            AND te.evaluated_at >= $2::DATE
-            AND te.evaluated_at <= $3::DATE
+            AND te.evaluated_at >= $2
+            AND te.evaluated_at <= $3
         ),
         percentiles AS (
           SELECT
@@ -317,8 +317,8 @@ class AnalyticsService:
           FROM sentiment_evaluations se
           JOIN sentiment_predictions sp ON sp.id = se.prediction_id
           WHERE sp.model_id       = $1
-            AND se.evaluated_at  >= $2::DATE
-            AND se.evaluated_at  <= $3::DATE
+            AND se.evaluated_at  >= $2
+            AND se.evaluated_at  <= $3
         ),
         per_class AS (
           SELECT
@@ -332,8 +332,8 @@ class AnalyticsService:
           JOIN sentiment_predictions sp ON sp.id  = se.prediction_id
           JOIN sentiment_labels sl       ON sl.id = se.actual_sentiment_id
           WHERE sp.model_id       = $1
-            AND se.evaluated_at  >= $2::DATE
-            AND se.evaluated_at  <= $3::DATE
+            AND se.evaluated_at  >= $2
+            AND se.evaluated_at  <= $3
           GROUP BY sl.id, sl.name
         ),
         lowest AS (
@@ -394,8 +394,8 @@ class AnalyticsService:
         FROM sentiment_evaluations se
         JOIN sentiment_predictions sp ON sp.id = se.prediction_id
         WHERE sp.model_id       = $1
-          AND se.evaluated_at  >= $2::DATE
-          AND se.evaluated_at  <= $3::DATE
+          AND se.evaluated_at  >= $2
+          AND se.evaluated_at  <= $3
         GROUP BY DATE_TRUNC('{granularity.value}', se.evaluated_at)
         ORDER BY bucket ASC
         """
@@ -440,8 +440,8 @@ class AnalyticsService:
         JOIN sentiment_predictions sp ON sp.id  = se.prediction_id
         JOIN sentiment_labels sl       ON sl.id = se.actual_sentiment_id
         WHERE sp.model_id       = $1
-          AND se.evaluated_at  >= $2::DATE
-          AND se.evaluated_at  <= $3::DATE
+          AND se.evaluated_at  >= $2
+          AND se.evaluated_at  <= $3
         GROUP BY sl.id, sl.name
         ORDER BY recall ASC
         """
