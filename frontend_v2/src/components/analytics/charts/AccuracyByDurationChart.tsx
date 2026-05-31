@@ -10,7 +10,7 @@ import {
 } from 'recharts'
 import type { Model } from '#/types/analytics'
 
-const MODEL_COLORS = ['#6366f1', '#f59e0b', '#10b981']
+const MODEL_COLORS = ['#48cae4', '#f49cbb', '#99d98c']
 
 interface AccuracyByDurationChartProps {
   data: object[]
@@ -49,7 +49,11 @@ export function AccuracyByDurationChart({
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="bucket" />
         <YAxis domain={[0, 100]} />
-        <Tooltip formatter={(value) => (value ? `${(value as number).toFixed(2)}%` : 'N/A')} />
+        <Tooltip
+          formatter={(value) =>
+            value ? `${(value as number).toFixed(2)}%` : 'N/A'
+          }
+        />
         <Legend />
         {models.map((model, i) => (
           <Bar

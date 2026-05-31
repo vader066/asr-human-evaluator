@@ -36,12 +36,13 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4 bg-white rounded-lg border border-[#b2c9ff] p-4 sm:flex-row sm:items-end">
+    <div className="flex flex-col gap-4 bg-white rounded-lg border border-[#cdeac0] p-4 sm:flex-row sm:items-end">
       <div className="flex flex-col">
         <label className="text-sm font-medium text-[#230c33] mb-1">
           Start Date
         </label>
         <DatePicker
+          className="border-[#cdeac0]"
           value={value.period_start}
           onChange={handleStartDateChange}
           placeholder="Select start date"
@@ -53,6 +54,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
           End Date
         </label>
         <DatePicker
+          className="border-[#cdeac0]"
           value={value.period_end}
           onChange={handleEndDateChange}
           placeholder="Select end date"
@@ -67,7 +69,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
           value={value.granularity}
           onValueChange={handleGranularityChange}
         >
-          <SelectTrigger className="px-3 py-2 h-[42px] rounded border shadow-none border-[#b2c9ff] focus:outline-none focus:ring focus:ring-[#6366f1]">
+          <SelectTrigger className="px-3 py-2 h-[42px] rounded border shadow-none border-[#cdeac0] focus:outline-none focus:ring focus:ring-[#6366f1]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

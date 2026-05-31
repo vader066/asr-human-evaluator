@@ -30,7 +30,7 @@ export function AnalyticsPage() {
   })
 
   return (
-    <div className="pt-32 px-4 pb-12 sm:px-6">
+    <div className="pt-32 px-4 pb-12 bg-[#ffe5d9]/20 sm:px-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -38,7 +38,8 @@ export function AnalyticsPage() {
             Analytics Dashboard
           </h1>
           <p className="text-[#230c33]/70">
-            Monitor ASR and Sentiment model performance across different time periods
+            Monitor ASR and Sentiment model performance across different time
+            periods
           </p>
         </div>
 
@@ -50,11 +51,11 @@ export function AnalyticsPage() {
 
         {/* Content */}
         {isLoadingModels ? (
-          <div className="bg-white rounded-lg border border-[#b2c9ff] p-8 text-center">
+          <div className="bg-white rounded-lg border border-[#cdeac0] p-8 text-center">
             <p className="text-[#230c33]/70">Loading models...</p>
           </div>
         ) : models.length === 0 ? (
-          <div className="bg-white rounded-lg border border-[#b2c9ff] p-8 text-center">
+          <div className="bg-white rounded-lg border border-[#cdeac0] p-8 text-center">
             <p className="text-[#230c33]/70">No models available</p>
           </div>
         ) : (

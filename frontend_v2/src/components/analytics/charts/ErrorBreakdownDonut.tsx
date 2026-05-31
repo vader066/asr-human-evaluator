@@ -12,7 +12,7 @@ interface ErrorBreakdownDonutProps {
   isError: boolean
 }
 
-const COLORS = ['#ef4444', '#f59e0b', '#10b981']
+const COLORS = ['#f7717d', '#eecf6d', '#4ad66d']
 
 export function ErrorBreakdownDonut({
   modelName,

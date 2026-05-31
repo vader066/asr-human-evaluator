@@ -12,7 +12,7 @@ import {
 } from 'recharts'
 import type { Model, PerClassRecallResponse } from '#/types/analytics'
 
-const MODEL_COLORS = ['#6366f1', '#f59e0b', '#10b981']
+const MODEL_COLORS = ['#f7717d', '#eecf6d', '#4ad66d']
 
 interface PerClassRecallChartProps {
   data: object[]
@@ -55,7 +55,11 @@ export function PerClassRecallChart({
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="label" />
         <YAxis domain={[0, 100]} />
-        <Tooltip formatter={(value) => (value ? `${(value as number).toFixed(2)}%` : 'N/A')} />
+        <Tooltip
+          formatter={(value) =>
+            value ? `${(value as number).toFixed(2)}%` : 'N/A'
+          }
+        />
         <Legend />
         <ReferenceLine
           y={threshold}

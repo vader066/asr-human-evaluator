@@ -119,7 +119,7 @@ function RouteComponent() {
   }
 
   return (
-    <main className="page-wrap min-h-screen flex bg-[#e8ddfc]/50 flex-col gap-5 items-center w-full pb-20">
+    <main className="page-wrap min-h-screen flex bg-[#e8ddfc]/20 flex-col gap-5 items-center w-full pb-20">
       <WithWallpaper
         color="black"
         opacity={0.05}

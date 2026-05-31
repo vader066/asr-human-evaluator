@@ -9,19 +9,14 @@ import {
   useSentimentPeriodAccuracy,
   useSentimentTrend,
 } from '#/hooks/useAnalytics'
-import {
-  mergePerClassData,
-} from '#/utils/analyticsTransforms'
+import { mergePerClassData } from '#/utils/analyticsTransforms'
 
 interface SentimentSectionProps {
   models: Model[]
   period: PeriodState
 }
 
-export function SentimentSection({
-  models,
-  period,
-}: SentimentSectionProps) {
+export function SentimentSection({ models, period }: SentimentSectionProps) {
   const [threshold, setThreshold] = useState(70)
 
   // Fetch all sentiment analytics
@@ -32,7 +27,7 @@ export function SentimentSection({
   // Transform data for charts
   const mergedTrendData = useMemo(() => {
     if (!trendData.data || Object.keys(trendData.data).length === 0) return []
-    
+
     const bucketSet = new Set<string>()
     Object.values(trendData.data).forEach((m) =>
       m.data.forEach((d) => bucketSet.add(d.bucket)),
@@ -44,7 +39,9 @@ export function SentimentSection({
         bucket: format(new Date(bucket), 'MMM yyyy'),
       }
       models.forEach((model) => {
-        const point = trendData.data[model.id]?.data.find((d) => d.bucket === bucket)
+        const point = trendData.data[model.id]?.data.find(
+          (d) => d.bucket === bucket,
+        )
         row[model.name] = point?.accuracy ?? null
       })
       return row
@@ -52,7 +49,10 @@ export function SentimentSection({
   }, [trendData.data, models])
 
   const mergedPerClassData = useMemo(
-    () => (perClassData.data && Object.keys(perClassData.data).length > 0 ? mergePerClassData(perClassData.data, models) : []),
+    () =>
+      perClassData.data && Object.keys(perClassData.data).length > 0
+        ? mergePerClassData(perClassData.data, models)
+        : [],
     [perClassData.data, models],
   )
 
@@ -69,7 +69,9 @@ export function SentimentSection({
               key={model.id}
               modelName={model.name}
               accuracy={periodAccuracy.data[model.id]?.period_accuracy ?? null}
-              evaluationCount={periodAccuracy.data[model.id]?.evaluation_count ?? 0}
+              evaluationCount={
+                periodAccuracy.data[model.id]?.evaluation_count ?? 0
+              }
               lowestClass={periodAccuracy.data[model.id]?.lowest_class ?? null}
               isLoading={periodAccuracy.isLoading}
               isError={periodAccuracy.isError}
@@ -79,7 +81,7 @@ export function SentimentSection({
       </div>
 
       {/* S2 - Sentiment Trend */}
-      <div className="bg-white rounded-lg border border-[#b2c9ff] p-6">
+      <div className="bg-white rounded-lg border border-[#cdeac0] p-6">
         <h3 className="font-semibold text-[#230c33] mb-4">Accuracy Trend</h3>
         <SentimentTrendChart
           data={mergedTrendData}
@@ -90,7 +92,7 @@ export function SentimentSection({
       </div>
 
       {/* S3 - Per-Class Recall */}
-      <div className="bg-white rounded-lg border border-[#b2c9ff] p-6">
+      <div className="bg-white rounded-lg border border-[#cdeac0] p-6">
         <div className="flex flex-col gap-4 mb-6 sm:flex-row sm:items-end sm:justify-between">
           <h3 className="font-semibold text-[#230c33]">Per-Class Recall</h3>
           <div className="flex items-center gap-2">
@@ -103,7 +105,7 @@ export function SentimentSection({
               max="100"
               value={threshold}
               onChange={(e) => setThreshold(Number(e.target.value))}
-              className="w-20 px-2 py-1 rounded border border-[#b2c9ff] focus:outline-none focus:ring-2 focus:ring-[#6366f1]"
+              className="w-20 px-2 py-1 rounded border border-[#cdeac0] focus:outline-none focus:ring-2 focus:ring-[#6366f1]"
             />
             <span className="text-sm text-[#230c33]">%</span>
           </div>

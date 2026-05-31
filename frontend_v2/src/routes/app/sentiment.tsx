@@ -165,7 +165,7 @@ function RouteComponent() {
   const isSubmitting = evaluateMutation.isPending
 
   return (
-    <main className="page-wrap flex flex-col gap-5 bg-[#fcf8dd]/50 min-h-screen items-center w-full pb-20">
+    <main className="page-wrap flex flex-col gap-5 bg-[#fcf8dd]/20 min-h-screen items-center w-full pb-20">
       <WithWallpaper
         color="black"
         opacity={0.05}
