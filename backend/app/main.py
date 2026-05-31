@@ -13,6 +13,7 @@ from app.api.router.auth import router as auth_router
 from app.api.router.sentiment import router as sentiment_router
 from app.api.router.pre_transcriptions import router as pre_transcriptions_router
 from app.api.router.analytics import router as analytics_router
+from app.api.router.user import router as user_router
 from app.db.pool import create_pool
 from app.db.datasets import load_datasets_to_db
 from app.api.errors import register_exception_handlers
@@ -98,6 +99,10 @@ app.include_router(
 )
 app.include_router(
     analytics_router,
+    prefix="/api/v1",
+)
+app.include_router(
+    user_router,
     prefix="/api/v1",
 )
 

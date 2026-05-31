@@ -55,3 +55,16 @@ class UserRepository:
             user_id
         )
         return result
+    
+    # updates a user's preferred language
+    async def updateUserLanguage(self, user_id: str, language: str) -> User:
+        row = await self.conn.fetchrow(
+            "UPDATE users SET preferred_language = $1, updated_at = NOW() WHERE id = $2 RETURNING *",
+            language,
+            user_id
+        )
+        if row is None:
+            raise ValueError("User not found or update failed")
+        
+        row = cast(asyncpg.Record, row)
+        return mapRecord(row, User)

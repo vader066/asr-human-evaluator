@@ -17,6 +17,8 @@ servers:
 tags:
   - name: Authentication
     description: User authentication endpoints
+  - name: User Management
+    description: User profile and preferences endpoints
   - name: Transcription
     description: Audio transcription and evaluation endpoints
   - name: Sentiment Analysis
@@ -191,6 +193,46 @@ paths:
                   message:
                     type: string
                     example: Successfully logged out
+
+  #User Management Endpoints
+
+  /api/v1/users/{user_id}/language:
+    put:
+      tags:
+        - User Management
+      summary: Update user language preference
+      description: Update a user's preferred language (twi, dagbani, or ewe)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: User ID (UUID)
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLanguagePreference"
+      responses:
+        "200":
+          description: Language preference updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: Invalid language preference
+        "401":
+          description: Unauthorized
+        "404":
+          description: User not found
+        "422":
+          description: Validation error
 
   #Live Transcription Service Endpoints
 
@@ -874,12 +916,25 @@ components:
         preferred_language:
           type: string
           nullable: true
+          enum: [twi, dagbani, ewe]
+          description: User's preferred language
         created_at:
           type: string
           format: date-time
         updated_at:
           type: string
           format: date-time
+
+    UpdateLanguagePreference:
+      type: object
+      required:
+        - language
+      properties:
+        language:
+          type: string
+          enum: [twi, dagbani, ewe]
+          description: The language to set as user preference
+          example: twi
 
     TranscriptionResponse:
       type: object

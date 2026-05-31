@@ -8,18 +8,36 @@ import {
   useGetPreTranscriptionTask,
   useSubmitPreTranscriptionEvaluation,
 } from '#/hooks/usePreTranscriptionTasks'
+import { useUpdateLanguagePreference } from '#/hooks/useUpdateLanguagePreference'
 import { tokensToASRResult } from '#/services/asr'
 import type { PreRecording } from '#/services/pre-recorded'
+import { useAuth } from '#/providers/auth-provider'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '#/components/ui/select'
 import { createFileRoute } from '@tanstack/react-router'
 import { Send2, Trash } from 'iconsax-reactjs'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 export const Route = createFileRoute('/app/samples')({
   component: RouteComponent,
 })
 
+const LANGUAGE_OPTIONS = [
+  { label: 'Twi', value: 'twi' },
+  { label: 'Ewe', value: 'ewe' },
+  { label: 'Dagbani', value: 'dagbani' },
+] as const
+
+type LanguageValue = (typeof LANGUAGE_OPTIONS)[number]['value']
+
 function RouteComponent() {
+  const { user } = useAuth() as any
   const {
     isLoading,
     error,
@@ -27,7 +45,12 @@ function RouteComponent() {
     refetch: refetchTask,
   } = useGetPreTranscriptionTask()
   const submitMutation = useSubmitPreTranscriptionEvaluation()
+  const languageMutation = useUpdateLanguagePreference()
   const recordingListRef = useRef<RecordingListRef>(null)
+
+  const [selectedLanguage, setSelectedLanguage] = useState<LanguageValue | ''>(
+    (user?.preferred_language as LanguageValue) || '',
+  )
 
   const taskRecordings = data?.tasks
     ? data.tasks.map((task) => {
@@ -48,16 +71,23 @@ function RouteComponent() {
       }))
     : undefined
 
-  // const handleNextTask = async () => {
-  //   try {
-  //     recordingListRef.current = null
-  //     await refetchTask()
-  //   } catch (err) {
-  //     const errorMsg =
-  //       err instanceof Error ? err.message : 'Failed to load next task'
-  //     toast.error(errorMsg)
-  //   }
-  // }
+  const handleLanguageSave = async () => {
+    if (!selectedLanguage) {
+      toast.error('Please select a language')
+      return
+    }
+
+    try {
+      await languageMutation.mutateAsync(selectedLanguage)
+      toast.success('Language preference updated successfully!')
+    } catch (err) {
+      const errorMsg =
+        err instanceof Error
+          ? err.message
+          : 'Failed to update language preference'
+      toast.error(errorMsg)
+    }
+  }
 
   const handleSubmit = async () => {
     if (!recordingData || !taskRecordings || !recordingListRef.current) return
@@ -138,6 +168,48 @@ function RouteComponent() {
           <br /> and make detailed corrections at the word level.
         </p>
       </WithWallpaper>
+
+      {/* Language Preference Section */}
+      <div className="w-full ml-16 -mt-6 flex items-center">
+        <div className="w-[90%] md:w-[80%] lg:w-[60%] max-w-[400px] flex bg-red-300s flex-col gap-3  p-4">
+          <label className="text-sm font-semibold text-black/70">
+            Language Preference
+          </label>
+          <div className="flex items-center gap-3">
+            <Select
+              value={selectedLanguage}
+              onValueChange={(value) =>
+                setSelectedLanguage(value as LanguageValue)
+              }
+            >
+              <SelectTrigger className="flex-1 h-10">
+                <SelectValue placeholder="Select a language..." />
+              </SelectTrigger>
+              <SelectContent>
+                {LANGUAGE_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <button
+              onClick={handleLanguageSave}
+              disabled={languageMutation.isPending || !selectedLanguage}
+              className="px-4 py-2 rounded-lg bg-blue-400 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-700 transition-colors"
+            >
+              {languageMutation.isPending ? 'Saving...' : 'Save'}
+            </button>
+          </div>
+          {languageMutation.isError && (
+            <p className="text-sm text-red-500">
+              {languageMutation.error instanceof Error
+                ? languageMutation.error.message
+                : 'Failed to update language preference'}
+            </p>
+          )}
+        </div>
+      </div>
       {isLoading && (
         <div className="w-full h-[40dvh] flex items-center flex-col justify-center">
           <InfinitySpinner className="text-black/50" size={120} />

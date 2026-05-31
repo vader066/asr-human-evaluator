@@ -11,6 +11,7 @@ export interface User {
   first_name: string
   last_name: string
   email: string // EmailStr
+  preferred_language: string | null
   created_at: string // ISO 8601 datetime string
   updated_at: string // ISO 8601 datetime string
 }

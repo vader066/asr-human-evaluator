@@ -25,4 +25,8 @@ class UserService:
         except Exception as e:
             raise DBError("failed to get user") from e
 
- 
+    async def updateUserLanguage(self, user_id: str, language: str) -> User:
+        try:
+            return await self.repo.updateUserLanguage(user_id, language)
+        except Exception as e:
+            raise DBError("failed to update user language") from e

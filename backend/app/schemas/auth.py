@@ -68,3 +68,10 @@ class RefreshSession(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class UpdateLanguagePreference(BaseModel):
+    language: str
+    
+    class Config:
+        from_attributes = True
