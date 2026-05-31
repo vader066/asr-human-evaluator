@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, Link } from '@tanstack/react-router'
-import { UserPlus, Loader, Eye, EyeOff } from 'lucide-react'
+import { Loader, Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { FormInput } from '#/components/form-input'
 import { FormSelect } from '#/components/form-select'
@@ -20,6 +20,7 @@ export function SignupPage() {
     handleSubmit,
     formState: { errors },
     watch,
+    control,
   } = useForm<SignupFormData>({
     resolver: zodResolver(signupSchema),
     mode: 'onBlur',
@@ -71,191 +72,174 @@ export function SignupPage() {
   const allRequirementsMet = Object.values(passwordStrength).every(Boolean)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4 py-12">
-      <div className="w-full max-w-md">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
-            <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
-              <UserPlus className="w-7 h-7 text-white" />
-            </div>
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Create Account
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Join us to get started
-          </p>
+    <div className="w-full max-w-150 p-8 space-y-6">
+      <img src="/icons/sankofa-icon.png" width="72" height="72" />
+      <div className="flex flex-col gap-3 mb-10">
+        <h1 className="text-3xl font-semibold">Create an Account</h1>
+        <p className="text-sm">
+          create an account to evaluate model performance
+        </p>
+      </div>
+      {/* Form Card */}
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-5 text-gray-900 dark:text-white"
+      >
+        {/* Name Fields Row */}
+        <div className="grid grid-cols-2 gap-4">
+          <FormInput
+            {...register('first_name')}
+            label="First Name"
+            type="text"
+            placeholder="John"
+            error={errors.first_name}
+            icon="name"
+            disabled={isLoading}
+          />
+          <FormInput
+            {...register('last_name')}
+            label="Last Name"
+            type="text"
+            placeholder="Doe"
+            error={errors.last_name}
+            icon="name"
+            disabled={isLoading}
+          />
         </div>
 
-        {/* Form Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 space-y-6">
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="space-y-5 text-gray-900 dark:text-white"
-          >
-            {/* Name Fields Row */}
-            <div className="grid grid-cols-2 gap-4">
-              <FormInput
-                {...register('first_name')}
-                label="First Name"
-                type="text"
-                placeholder="John"
-                error={errors.first_name}
-                icon="name"
-                disabled={isLoading}
-              />
-              <FormInput
-                {...register('last_name')}
-                label="Last Name"
-                type="text"
-                placeholder="Doe"
-                error={errors.last_name}
-                icon="name"
-                disabled={isLoading}
-              />
-            </div>
+        {/* Email Field */}
+        <FormInput
+          {...register('email')}
+          label="Email Address"
+          type="email"
+          placeholder="your@email.com"
+          error={errors.email}
+          icon="email"
+          disabled={isLoading}
+        />
 
-            {/* Email Field */}
-            <FormInput
-              {...register('email')}
-              label="Email Address"
-              type="email"
-              placeholder="your@email.com"
-              error={errors.email}
-              icon="email"
-              disabled={isLoading}
-            />
-
-            {/* Role Selection */}
+        {/* Role Selection */}
+        <Controller
+          name="role"
+          control={control}
+          render={({ field }) => (
             <FormSelect
-              {...register('role')}
               label="Role"
               options={roleOptions}
               placeholder="Select a role"
               error={errors.role}
               disabled={isLoading}
+              value={field.value}
+              onChange={field.onChange}
             />
+          )}
+        />
 
-            {/* Password Field */}
-            <div className="relative">
-              <FormInput
-                {...register('password')}
-                label="Password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="••••••••"
-                error={errors.password}
-                icon="password"
-                disabled={isLoading}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-10 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-              >
-                {showPassword ? (
-                  <EyeOff className="w-5 h-5" />
-                ) : (
-                  <Eye className="w-5 h-5" />
-                )}
-              </button>
-            </div>
-
-            {/* Password Requirements */}
-            {password && (
-              <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-2">
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                  Password Requirements
-                </p>
-                <div className="space-y-2">
-                  <PasswordRequirement
-                    met={passwordStrength.hasMinLength}
-                    text="At least 8 characters"
-                  />
-                  <PasswordRequirement
-                    met={passwordStrength.hasUppercase}
-                    text="One uppercase letter"
-                  />
-                  <PasswordRequirement
-                    met={passwordStrength.hasNumber}
-                    text="One number"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Confirm Password Field */}
-            <div className="relative">
-              <FormInput
-                {...register('confirm_password')}
-                label="Confirm Password"
-                type={showConfirmPassword ? 'text' : 'password'}
-                placeholder="••••••••"
-                error={errors.confirm_password}
-                disabled={isLoading}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-10 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-              >
-                {showConfirmPassword ? (
-                  <EyeOff className="w-5 h-5" />
-                ) : (
-                  <Eye className="w-5 h-5" />
-                )}
-              </button>
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isLoading || !allRequirementsMet}
-              className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 disabled:from-gray-400 disabled:to-gray-400 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 mt-6"
-            >
-              {isLoading ? (
-                <>
-                  <Loader className="w-5 h-5 animate-spin" />
-                  Creating Account...
-                </>
-              ) : (
-                <>
-                  <UserPlus className="w-5 h-5" />
-                  Create Account
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Divider */}
-          <div className="relative py-4">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400">
-                Already have an account?
-              </span>
-            </div>
-          </div>
-
-          {/* Login Link */}
-          <Link
-            to="/login"
-            className="w-full border-2 border-blue-500 text-blue-500 hover:bg-blue-50 dark:hover:bg-gray-700 font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center"
+        {/* Password Field */}
+        <div className="relative">
+          <FormInput
+            {...register('password')}
+            label="Password"
+            type={showPassword ? 'text' : 'password'}
+            placeholder="••••••••"
+            error={errors.password}
+            icon="password"
+            disabled={isLoading}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-10 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
           >
-            Sign In
-          </Link>
+            {showPassword ? (
+              <EyeOff className="w-5 h-5" />
+            ) : (
+              <Eye className="w-5 h-5" />
+            )}
+          </button>
         </div>
 
-        {/* Footer */}
-        <p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-6">
-          By creating an account, you agree to our{' '}
-          <button className="text-blue-500 hover:underline">
-            Terms of Service
+        {/* Password Requirements */}
+        {password && (
+          <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-2">
+            <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              Password Requirements
+            </p>
+            <div className="space-y-2">
+              <PasswordRequirement
+                met={passwordStrength.hasMinLength}
+                text="At least 8 characters"
+              />
+              <PasswordRequirement
+                met={passwordStrength.hasUppercase}
+                text="One uppercase letter"
+              />
+              <PasswordRequirement
+                met={passwordStrength.hasNumber}
+                text="One number"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Confirm Password Field */}
+        <div className="relative">
+          <FormInput
+            {...register('confirm_password')}
+            label="Confirm Password"
+            type={showConfirmPassword ? 'text' : 'password'}
+            placeholder="••••••••"
+            error={errors.confirm_password}
+            disabled={isLoading}
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            className="absolute right-3 top-10 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          >
+            {showConfirmPassword ? (
+              <EyeOff className="w-5 h-5" />
+            ) : (
+              <Eye className="w-5 h-5" />
+            )}
           </button>
-        </p>
+        </div>
+
+        {/* Submit Button */}
+        <button
+          type="submit"
+          disabled={isLoading || !allRequirementsMet}
+          className="w-full bg-[#7F265B] disabled:opacity-50 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 mt-6"
+        >
+          {isLoading ? (
+            <>
+              <Loader className="w-5 h-5 animate-spin" />
+              Creating Account...
+            </>
+          ) : (
+            <>Create Account</>
+          )}
+        </button>
+      </form>
+      {/* Divider */}
+      <div className="relative py-4">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
+        </div>
+        <div className="relative flex justify-center text-sm">
+          <span className="px-2 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+            Already have an account?
+          </span>
+        </div>
       </div>
+      {/* Login Link */}
+      <Link
+        to="/login"
+        className="w-full border border-[#7F265B] font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center"
+      >
+        Sign In
+      </Link>
+      <div className="p-5"></div>
     </div>
   )
 }
@@ -269,7 +253,7 @@ function PasswordRequirement({ met, text }: PasswordRequirementProps) {
   return (
     <div className="flex items-center gap-2">
       <div
-        className={`w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 ${
+        className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
           met ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
         }`}
       >
@@ -287,3 +271,13 @@ function PasswordRequirement({ met, text }: PasswordRequirementProps) {
     </div>
   )
 }
+
+{
+  /* Footer */
+}
+// <p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-6">
+//   By creating an account, you agree to our{' '}
+//   <button className="text-blue-500 hover:underline">
+//     Terms of Service
+//   </button>
+// </p>

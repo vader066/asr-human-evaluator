@@ -1,4 +1,8 @@
-import type { FieldValues, FieldPath, UseFormRegisterReturn } from 'react-hook-form'
+import type {
+  FieldValues,
+  FieldPath,
+  UseFormRegisterReturn,
+} from 'react-hook-form'
 import { Mail, Lock, User, AlertCircle } from 'lucide-react'
 
 interface FormInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -30,10 +34,10 @@ export function FormInput({
       </label>
       <div className="relative">
         {Icon && (
-          <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <Icon className="absolute left-3 top-1/2 -translate-y-1/2 stroke-1 w-5 h-5 text-gray-400" />
         )}
         <input
-          className={`w-full px-4 ${Icon ? 'pl-10' : ''} py-3 rounded-lg border-2 transition-colors duration-200 bg-white dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none ${
+          className={`w-full px-4 ${Icon ? 'pl-10' : ''} py-3 rounded-lg border transition-colors duration-200 bg-white dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none ${
             error
               ? 'border-red-500 focus:border-red-600'
               : 'border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400'
