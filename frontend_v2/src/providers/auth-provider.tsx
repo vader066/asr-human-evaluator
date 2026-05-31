@@ -51,17 +51,18 @@ export function AuthProvider({ children }: { children?: React.ReactNode }) {
   }, [authToken])
 
   useEffect(() => {
-    console.log('[AuthProvider] useEffect running')
+    // console.log('[AuthProvider] useEffect running')
     const token = AuthService.getToken()
-    console.log('[AuthProvider] token from storage:', token ? 'YES' : 'NO')
+    console.log('[AuthProvider] token from storage:', token)
+    // console.log('[AuthProvider] token from storage:', token ? 'YES' : 'NO')
 
     if (!token) {
-      console.log('[AuthProvider] no token, setting isLoading=false')
+      // console.log('[AuthProvider] no token, setting isLoading=false')
       setIsLoading(false)
       return
     }
 
-    console.log('[AuthProvider] calling getCurrentUser')
+    // console.log('[AuthProvider] calling getCurrentUser')
     getCurrentUser()
   }, [])
 

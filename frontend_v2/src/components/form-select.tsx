@@ -1,12 +1,22 @@
 import { AlertCircle, ChevronDown } from 'lucide-react'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select'
 
-interface FormSelectProps
-  extends React.SelectHTMLAttributes<HTMLSelectElement> {
+interface FormSelectProps {
   label: string
   error?: { message?: string }
   options: Array<{ value: string; label: string }>
   placeholder?: string
   helperText?: string
+  value?: string
+  onChange?: (value: string) => void
+  disabled?: boolean
+  required?: boolean
 }
 
 export function FormSelect({
@@ -15,7 +25,10 @@ export function FormSelect({
   options,
   placeholder = 'Select an option',
   helperText,
-  ...props
+  value,
+  onChange,
+  disabled,
+  required,
 }: FormSelectProps) {
   return (
     <div className="w-full">
@@ -23,8 +36,28 @@ export function FormSelect({
         {label}
       </label>
       <div className="relative">
-        <select
-          className={`w-full px-4 py-3 rounded-lg border-2 transition-colors duration-200 bg-white dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none appearance-none cursor-pointer ${
+        <Select value={value} required={required} onValueChange={onChange}>
+          <SelectTrigger
+            className={`w-full px-4 py-3 rounded-lg border h-12 shadow-none transition-colors duration-200 bg-white dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none appearance-none cursor-pointer ${
+              error
+                ? 'border-red-500 focus:border-red-600'
+                : 'border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400'
+            }`}
+            disabled={disabled}
+            data-testid="expense-contract-currency"
+          >
+            <SelectValue placeholder={placeholder} />
+          </SelectTrigger>
+          <SelectContent>
+            {options.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {/* <select
+          className={`w-full px-4 py-3 rounded-lg border transition-colors duration-200 bg-white dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none appearance-none cursor-pointer ${
             error
               ? 'border-red-500 focus:border-red-600'
               : 'border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400'
@@ -37,8 +70,8 @@ export function FormSelect({
               {option.label}
             </option>
           ))}
-        </select>
-        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+        </select> */}
+        {/* <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" /> */}
       </div>
       {error && (
         <div className="flex items-center gap-1 mt-2 text-red-500 text-sm">
