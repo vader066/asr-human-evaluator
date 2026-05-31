@@ -1,4 +1,12 @@
 import type { Granularity, PeriodState } from '#/types/analytics'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select'
+import { DatePicker } from '../ui/date-picker'
 
 interface PeriodSelectorProps {
   value: PeriodState
@@ -6,26 +14,24 @@ interface PeriodSelectorProps {
 }
 
 export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
-  const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleStartDateChange = (date: string) => {
     onChange({
       ...value,
-      period_start: e.target.value,
+      period_start: date,
     })
   }
 
-  const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleEndDateChange = (date: string) => {
     onChange({
       ...value,
-      period_end: e.target.value,
+      period_end: date,
     })
   }
 
-  const handleGranularityChange = (
-    e: React.ChangeEvent<HTMLSelectElement>,
-  ) => {
+  const handleGranularityChange = (granularityValue: string) => {
     onChange({
       ...value,
-      granularity: e.target.value as Granularity,
+      granularity: granularityValue as Granularity,
     })
   }
 
@@ -35,11 +41,10 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
         <label className="text-sm font-medium text-[#230c33] mb-1">
           Start Date
         </label>
-        <input
-          type="date"
+        <DatePicker
           value={value.period_start}
           onChange={handleStartDateChange}
-          className="px-3 py-2 rounded border border-[#b2c9ff] focus:outline-none focus:ring-2 focus:ring-[#6366f1]"
+          placeholder="Select start date"
         />
       </div>
 
@@ -47,11 +52,10 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
         <label className="text-sm font-medium text-[#230c33] mb-1">
           End Date
         </label>
-        <input
-          type="date"
+        <DatePicker
           value={value.period_end}
           onChange={handleEndDateChange}
-          className="px-3 py-2 rounded border border-[#b2c9ff] focus:outline-none focus:ring-2 focus:ring-[#6366f1]"
+          placeholder="Select end date"
         />
       </div>
 
@@ -59,15 +63,19 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
         <label className="text-sm font-medium text-[#230c33] mb-1">
           Granularity
         </label>
-        <select
+        <Select
           value={value.granularity}
-          onChange={handleGranularityChange}
-          className="px-3 py-2 rounded border border-[#b2c9ff] focus:outline-none focus:ring-2 focus:ring-[#6366f1]"
+          onValueChange={handleGranularityChange}
         >
-          <option value="week">Week</option>
-          <option value="month">Month</option>
-          <option value="quarter">Quarter</option>
-        </select>
+          <SelectTrigger className="px-3 py-2 h-[42px] rounded border shadow-none border-[#b2c9ff] focus:outline-none focus:ring focus:ring-[#6366f1]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="week">Week</SelectItem>
+            <SelectItem value="month">Month</SelectItem>
+            <SelectItem value="quarter">Quarter</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
     </div>
   )
