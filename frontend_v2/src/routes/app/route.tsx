@@ -3,7 +3,8 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/app')({
   beforeLoad: async ({ context }) => {
-    if (!context.auth.authToken) {
+    console.log('[AppRoute] authToken:', context.auth.authToken)
+    if (!context.auth.authToken || context.auth.authToken === 'undefined') {
       throw redirect({ to: '/login' })
     }
 

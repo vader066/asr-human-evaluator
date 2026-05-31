@@ -5,7 +5,7 @@ export const Route = createFileRoute('/_authLayout/login')({
   beforeLoad: ({ context }) => {
     const { authToken } = context.auth
 
-    if (authToken) {
+    if (authToken && authToken !== 'undefined') {
       throw redirect({
         to: '/',
       })
