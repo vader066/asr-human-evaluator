@@ -249,17 +249,16 @@ function RouteComponent() {
                 {getPredictedSentimentName()}
               </span>
             </div>
-
             {sentimentLabels && (
               <FormSelect
                 label="Correct Sentiment Label"
-                value={selectedLabel}
-                onChange={(e) => setSelectedLabel(e.target.value)}
                 options={sentimentLabels.map((label) => ({
                   value: label.id,
                   label: label.name,
                 }))}
                 placeholder="Select the correct sentiment"
+                value={selectedLabel}
+                onChange={(label) => setSelectedLabel(label)}
               />
             )}
 
