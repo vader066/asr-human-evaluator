@@ -31,21 +31,21 @@ function RouteComponent() {
 
   const taskRecordings = data?.tasks
     ? data.tasks.map((task) => {
-      const audioUrl = `/audio/${task.sample.filename}`
-      return {
-        taskId: task.task_id,
-        audioSrc: audioUrl,
-        output: task.sample.transcription,
-      }
-    })
+        const audioUrl = `/audio/${task.sample.filename}`
+        return {
+          taskId: task.task_id,
+          audioSrc: audioUrl,
+          output: task.sample.transcription,
+        }
+      })
     : undefined
 
   // Convert backend task data to PreRecording format
   const recordingData: PreRecording[] | undefined = taskRecordings
     ? taskRecordings.map((task) => ({
-      audioSrc: task.audioSrc,
-      output: task.output,
-    }))
+        audioSrc: task.audioSrc,
+        output: task.output,
+      }))
     : undefined
 
   // const handleNextTask = async () => {
@@ -60,8 +60,7 @@ function RouteComponent() {
   // }
 
   const handleSubmit = async () => {
-    if (!recordingData || !taskRecordings || !recordingListRef.current)
-      return
+    if (!recordingData || !taskRecordings || !recordingListRef.current) return
 
     try {
       const tokensByRecording = recordingListRef.current.getTokensByRecording()
@@ -91,7 +90,10 @@ function RouteComponent() {
             insertion_count: counts.insertions,
           }
         })
-        .filter((evaluation): evaluation is NonNullable<typeof evaluation> => !!evaluation)
+        .filter(
+          (evaluation): evaluation is NonNullable<typeof evaluation> =>
+            !!evaluation,
+        )
 
       if (evaluations.length === 0) {
         toast.error('No valid evaluations to submit')
@@ -117,7 +119,7 @@ function RouteComponent() {
   }
 
   return (
-    <main className="page-wrap flex flex-col gap-5 items-center w-full pb-20">
+    <main className="page-wrap min-h-screen flex bg-[#e8ddfc]/50 flex-col gap-5 items-center w-full pb-20">
       <WithWallpaper
         color="black"
         opacity={0.05}

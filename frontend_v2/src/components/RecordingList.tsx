@@ -44,7 +44,7 @@ export const RecordingList = forwardRef<
   }
 
   return (
-    <div className="w-full flex-flex-col">
+    <div className="w-full rounded-2xl flex-flex-col">
       {recordings.map((item, index) => {
         return (
           <ListItem
@@ -88,7 +88,7 @@ function ListItem({
         role="button"
         onClick={() => setShowDropdown(!showDropdown)}
         className={cn(
-          'flex items-center cursor-pointer hover:bg-purple-500/5 hover:border-purple-500/10 gap-5 py-4 px-3 border border-b-0 w-full border-black/10',
+          'flex items-center cursor-pointer bg-white hover:bg-purple-500/5 hover:border-purple-500/10 gap-5 py-4 px-3 border border-b-0 w-full border-black/10',
           { 'border-b': showDropdown || lastItem },
           { 'rounded-b-2xl': lastItem && !showDropdown },
           { 'rounded-t-2xl': index === 1 },
@@ -130,7 +130,7 @@ function ListItem({
       </div>
       <div
         className={cn(
-          'w-full flex overflow-hidden flex-col gap-4 border-purple-500/50 h-0',
+          'w-full flex overflow-hidden  bg-white flex-col gap-4 border-purple-500/50 h-0',
           {
             'h-fit p-2 md:px-5 px-2 pt-8 pb-0 border border-t-0 rounded-b-2xl mb-5':
               showDropdown,

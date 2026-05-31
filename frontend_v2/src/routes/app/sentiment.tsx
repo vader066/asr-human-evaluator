@@ -165,11 +165,11 @@ function RouteComponent() {
   const isSubmitting = evaluateMutation.isPending
 
   return (
-    <main className="page-wrap flex flex-col gap-5 items-center w-full pb-20">
+    <main className="page-wrap flex flex-col gap-5 bg-[#fcf8dd]/50 min-h-screen items-center w-full pb-20">
       <WithWallpaper
         color="black"
         opacity={0.05}
-        className="w-full pt-20 rounded-b-[48px] mb-7 flex h-fit bg-[#e0cefd]/70 overflow-hidden flex-col pb-14 gap-6 border-b border-black/10 p-6"
+        className="w-full pt-20 rounded-b-[48px] mb-7 flex h-fit bg-[#fcf8dd] overflow-hidden flex-col pb-14 gap-6 border-b border-black/10 p-6"
       >
         <h1 className="lg:text-6xl md:text-5xl sm:text-4xl text-3xl mt-16 text-center font-uber text-black/70 font-bold">
           Sentiment Analysis Evaluation
