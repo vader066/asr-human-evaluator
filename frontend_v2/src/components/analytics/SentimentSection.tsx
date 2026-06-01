@@ -3,7 +3,9 @@ import { format } from 'date-fns'
 import { PerClassRecallChart } from './charts/PerClassRecallChart'
 import { SentimentTrendChart } from './charts/SentimentTrendChart'
 import { ModelKPICard } from './ModelKPICard'
+import { InfoIcon } from './InfoIcon'
 import type { Model, PeriodState } from '#/types/analytics'
+import { ANALYTICS_DESCRIPTIONS } from '#/constants/analyticsDescriptions'
 import {
   usePerClassRecall,
   useSentimentPeriodAccuracy,
@@ -62,7 +64,12 @@ export function SentimentSection({ models, period }: SentimentSectionProps) {
 
       {/* S1 - KPI Cards */}
       <div>
-        <h3 className="font-semibold text-[#230c33] mb-4">Period Accuracy</h3>
+        <div className="flex items-center gap-2 mb-4">
+          <h3 className="font-semibold text-[#230c33]">Period Accuracy</h3>
+          <InfoIcon
+            description={ANALYTICS_DESCRIPTIONS.sentiment.periodAccuracy}
+          />
+        </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {models.map((model) => (
             <ModelKPICard
@@ -82,7 +89,12 @@ export function SentimentSection({ models, period }: SentimentSectionProps) {
 
       {/* S2 - Sentiment Trend */}
       <div className="bg-white rounded-lg border border-[#cdeac0] p-6">
-        <h3 className="font-semibold text-[#230c33] mb-4">Accuracy Trend</h3>
+        <div className="flex items-center gap-2 mb-4">
+          <h3 className="font-semibold text-[#230c33]">Accuracy Trend</h3>
+          <InfoIcon
+            description={ANALYTICS_DESCRIPTIONS.sentiment.accuracyTrend}
+          />
+        </div>
         <SentimentTrendChart
           data={mergedTrendData}
           models={models}
@@ -94,7 +106,12 @@ export function SentimentSection({ models, period }: SentimentSectionProps) {
       {/* S3 - Per-Class Recall */}
       <div className="bg-white rounded-lg border border-[#cdeac0] p-6">
         <div className="flex flex-col gap-4 mb-6 sm:flex-row sm:items-end sm:justify-between">
-          <h3 className="font-semibold text-[#230c33]">Per-Class Recall</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="font-semibold text-[#230c33]">Per-Class Recall</h3>
+            <InfoIcon
+              description={ANALYTICS_DESCRIPTIONS.sentiment.perClassRecall}
+            />
+          </div>
           <div className="flex items-center gap-2">
             <label className="text-sm font-medium text-[#230c33]">
               Threshold:

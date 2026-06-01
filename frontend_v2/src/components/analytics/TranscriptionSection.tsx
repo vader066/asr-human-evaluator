@@ -4,7 +4,9 @@ import { AccuracyDistributionBoxPlot } from './charts/AccuracyDistributionBoxPlo
 import { AccuracyTrendChart } from './charts/AccuracyTrendChart'
 import { ErrorBreakdownDonut } from './charts/ErrorBreakdownDonut'
 import { ModelKPICard } from './ModelKPICard'
+import { InfoIcon } from './InfoIcon'
 import type { Model, PeriodState } from '#/types/analytics'
+import { ANALYTICS_DESCRIPTIONS } from '#/constants/analyticsDescriptions'
 import {
   useAccuracyByDuration,
   useAccuracyDistribution,
@@ -67,7 +69,12 @@ export function TranscriptionSection({
 
       {/* T1 - KPI Cards */}
       <div>
-        <h3 className="font-semibold text-[#230c33] mb-4">Period Accuracy</h3>
+        <div className="flex items-center gap-2 mb-4">
+          <h3 className="font-semibold text-[#230c33]">Period Accuracy</h3>
+          <InfoIcon
+            description={ANALYTICS_DESCRIPTIONS.transcription.periodAccuracy}
+          />
+        </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {models.map((model) => (
             <ModelKPICard
@@ -86,7 +93,12 @@ export function TranscriptionSection({
 
       {/* T2 - Accuracy Trend */}
       <div className="bg-white rounded-lg border border-[#cdeac0] p-6">
-        <h3 className="font-semibold text-[#230c33] mb-4">Accuracy Trend</h3>
+        <div className="flex items-center gap-2 mb-4">
+          <h3 className="font-semibold text-[#230c33]">Accuracy Trend</h3>
+          <InfoIcon
+            description={ANALYTICS_DESCRIPTIONS.transcription.accuracyTrend}
+          />
+        </div>
         <AccuracyTrendChart
           data={mergedTrendData}
           models={models}
@@ -97,9 +109,14 @@ export function TranscriptionSection({
 
       {/* T3 - Accuracy by Duration */}
       <div className="bg-white rounded-lg border border-[#cdeac0] p-6">
-        <h3 className="font-semibold text-[#230c33] mb-4">
-          Accuracy by Duration
-        </h3>
+        <div className="flex items-center gap-2 mb-4">
+          <h3 className="font-semibold text-[#230c33]">Accuracy by Duration</h3>
+          <InfoIcon
+            description={
+              ANALYTICS_DESCRIPTIONS.transcription.accuracyByDuration
+            }
+          />
+        </div>
         <AccuracyByDurationChart
           data={mergedDurationData}
           models={models}
@@ -110,7 +127,12 @@ export function TranscriptionSection({
 
       {/* T4 - Error Breakdown */}
       <div className="bg-white rounded-lg border border-[#cdeac0] p-6">
-        <h3 className="font-semibold text-[#230c33] mb-4">Error Breakdown</h3>
+        <div className="flex items-center gap-2 mb-4">
+          <h3 className="font-semibold text-[#230c33]">Error Breakdown</h3>
+          <InfoIcon
+            description={ANALYTICS_DESCRIPTIONS.transcription.errorBreakdown}
+          />
+        </div>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {models.map((model) => (
             <ErrorBreakdownDonut
@@ -133,9 +155,16 @@ export function TranscriptionSection({
 
       {/* T5 - Accuracy Distribution */}
       <div className="bg-white rounded-lg border border-[#cdeac0] p-6">
-        <h3 className="font-semibold text-[#230c33] mb-4">
-          Accuracy Distribution
-        </h3>
+        <div className="flex items-center gap-2 mb-4">
+          <h3 className="font-semibold text-[#230c33]">
+            Accuracy Distribution
+          </h3>
+          <InfoIcon
+            description={
+              ANALYTICS_DESCRIPTIONS.transcription.accuracyDistribution
+            }
+          />
+        </div>
         <AccuracyDistributionBoxPlot
           data={mergedBoxPlotData}
           isLoading={distributionData.isLoading}
