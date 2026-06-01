@@ -50,7 +50,7 @@ class PreTranscriptionService:
 
             logger.info(f"Attempting to assign tasks in language: {preferred_language}")
             unassigned_samples = await self.repo.getUnassignedSamplesByLanguage(
-                preferred_language, limit=5
+                preferred_language, limit=1
             )
 
             if not unassigned_samples:
