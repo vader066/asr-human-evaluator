@@ -1,11 +1,19 @@
 import { cn } from '#/lib/utils'
-import { Headphone, Microphone, Teacher, Smileys, Chart1 } from 'iconsax-reactjs'
-import { useLocation } from '@tanstack/react-router'
+import {
+  Headphone,
+  Microphone,
+  Teacher,
+  Smileys,
+  Chart1,
+  LogoutCurve,
+} from 'iconsax-reactjs'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useAuth } from '#/providers/auth-provider'
 
 export function Navbar() {
   const { pathname } = useLocation()
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
 
   const baseTabs = [
     {
@@ -68,6 +76,15 @@ export function Navbar() {
           })}
         </nav>
       </div>
+      <button
+        className="absolute flex gap-2 cursor-pointer text-sm items-center p-2 border border-[#b2c9ff] rounded-md bg-[#f2f7ff] right-4"
+        onClick={() => {
+          logout()
+          navigate({ to: '/login' })
+        }}
+      >
+        <LogoutCurve variant="Broken" size={25} />
+      </button>
     </div>
   )
 }
