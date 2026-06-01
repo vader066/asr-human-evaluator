@@ -226,15 +226,7 @@ function RouteComponent() {
       {recordingData && (
         <div className="flex flex-col w-[90%] md:w-[80%] lg:w-[60%] max-w-212.5 gap-6">
           <RecordingList ref={recordingListRef} recordings={recordingData} />
-          <div className="w-full flex items-center justify-between gap-3">
-            <button
-              onClick={handleClear}
-              disabled={isLoading || submitMutation.isPending}
-              className="px-5 py-2 rounded-xl flex items-center gap-2 border-b-black/30 border-b-3! w-fit bg-gray-400 font-bold cursor-pointer text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Clear
-              <Trash variant="Broken" size={20} />
-            </button>
+          <div className="w-full flex items-center justify-end gap-3">
             <div className="flex items-center gap-3">
               <button
                 onClick={handleSubmit}
@@ -244,14 +236,6 @@ function RouteComponent() {
                 {submitMutation.isPending ? 'Saving...' : 'Save & Next'}
                 <Send2 variant="Broken" size={24} />
               </button>
-              {/* <button
-                onClick={handleNextTask}
-                disabled={isLoading || submitMutation.isPending}
-                className="px-5 py-2 rounded-xl flex items-center gap-2 border-b-black/30 border-b-3! w-fit bg-blue-600 font-bold cursor-pointer text-white disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next Task
-                <RotateRight variant="Broken" size={20} />
-              </button> */}
             </div>
           </div>
         </div>

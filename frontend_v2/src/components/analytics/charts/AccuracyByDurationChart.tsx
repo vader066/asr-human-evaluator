@@ -57,9 +57,12 @@ export function AccuracyByDurationChart({
         <Legend />
         {models.map((model, i) => (
           <Bar
+            className="rounded-t-lg"
             key={model.id}
+            radius={[15, 15, 0, 0]}
             dataKey={model.name}
             fill={MODEL_COLORS[i % MODEL_COLORS.length]}
+            // fill={MODEL_COLORS[i % MODEL_COLORS.length]}
           />
         ))}
       </BarChart>

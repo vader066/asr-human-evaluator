@@ -54,12 +54,22 @@ export function AccuracyDistributionBoxPlot({
 
   return (
     <ResponsiveContainer width="100%" height={300}>
-      <ComposedChart data={data} margin={{ top: 20, right: 20, left: 20, bottom: 20 }}>
+      <ComposedChart
+        data={data}
+        margin={{ top: 20, right: 20, left: 20, bottom: 20 }}
+      >
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="name" />
-        <YAxis domain={[0, 100]} label={{ value: 'Accuracy %', angle: -90, position: 'insideLeft' }} />
+        <YAxis
+          domain={[0, 100]}
+          label={{ value: 'Accuracy %', angle: -90, position: 'insideLeft' }}
+        />
         <Tooltip
-          contentStyle={{ backgroundColor: '#f3f4f6' }}
+          contentStyle={{
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #e5e7eb',
+            borderRadius: '10px',
+          }}
           formatter={(value) =>
             value !== null ? `${(value as number).toFixed(2)}%` : 'N/A'
           }

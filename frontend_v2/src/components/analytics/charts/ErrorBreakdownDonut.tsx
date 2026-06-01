@@ -1,4 +1,4 @@
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { Pie, PieChart, ResponsiveContainer, Sector, Tooltip } from 'recharts'
 
 interface ErrorBreakdownDonutProps {
   modelName: string
@@ -69,17 +69,28 @@ export function ErrorBreakdownDonut({
             data={pieData}
             cx="50%"
             cy="50%"
-            innerRadius={60}
+            innerRadius={70}
             outerRadius={100}
-            paddingAngle={2}
+            paddingAngle={5}
             dataKey="value"
             label={({ name, value }) => `${name}: ${value.toFixed(1)}%`}
+            shape={(props) => {
+              const { index, ...rest } = props
+              return (
+                <Sector {...rest} fill={COLORS[index]} cornerRadius={9999} />
+              )
+            }}
           >
-            {pieData.map((_, index) => (
-              <Cell key={`cell-${index}`} fill={COLORS[index]} />
-            ))}
+            <Tooltip
+              formatter={(value) => `${(value as number).toFixed(2)}%`}
+              contentStyle={{
+                fontSize: '16px',
+                borderRadius: '8px',
+                borderColor: '#cdeac0',
+                backgroundColor: '#f9f9f9',
+              }}
+            />
           </Pie>
-          <Tooltip formatter={(value) => `${(value as number).toFixed(2)}%`} />
         </PieChart>
       </ResponsiveContainer>
     </div>

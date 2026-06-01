@@ -49,7 +49,16 @@ export function SentimentTrendChart({
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="bucket" />
         <YAxis domain={[0, 100]} />
-        <Tooltip formatter={(value) => (value ? `${(value as number).toFixed(2)}%` : 'N/A')} />
+        <Tooltip
+          contentStyle={{
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #e5e7eb',
+            borderRadius: '10px',
+          }}
+          formatter={(value) =>
+            value ? `${(value as number).toFixed(2)}%` : 'N/A'
+          }
+        />
         <Legend />
         {models.map((model, i) => (
           <Line

@@ -56,6 +56,11 @@ export function PerClassRecallChart({
         <XAxis dataKey="label" />
         <YAxis domain={[0, 100]} />
         <Tooltip
+          contentStyle={{
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #e5e7eb',
+            borderRadius: '10px',
+          }}
           formatter={(value) =>
             value ? `${(value as number).toFixed(2)}%` : 'N/A'
           }
@@ -71,6 +76,7 @@ export function PerClassRecallChart({
           <Bar
             key={model.id}
             dataKey={model.name}
+            radius={[15, 15, 0, 0]}
             fill={MODEL_COLORS[modelIndex % MODEL_COLORS.length]}
           >
             {data.map((entry: any, index: number) => {

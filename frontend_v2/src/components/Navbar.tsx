@@ -77,7 +77,7 @@ export function Navbar() {
         </nav>
       </div>
       <button
-        className="absolute flex gap-2 cursor-pointer text-sm items-center p-2 border border-[#b2c9ff] rounded-md bg-[#f2f7ff] right-4"
+        className="absolute flex gap-2 cursor-pointer text-sm items-center p-1 border border-[#b2c9ff]s rounded-md bg-[#f2f7ff]s text-red-400  bg-white right-4"
         onClick={() => {
           logout()
           navigate({ to: '/login' })
