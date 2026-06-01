@@ -24,6 +24,14 @@ export function SignupPage() {
   } = useForm<SignupFormData>({
     resolver: zodResolver(signupSchema),
     mode: 'onBlur',
+    defaultValues: {
+      first_name: '',
+      last_name: '',
+      email: '',
+      role: 'evaluator',
+      password: '',
+      confirm_password: '',
+    },
   })
 
   const password = watch('password')
@@ -119,7 +127,7 @@ export function SignupPage() {
         />
 
         {/* Role Selection */}
-        <Controller
+        {/* <Controller
           name="role"
           control={control}
           render={({ field }) => (
@@ -133,7 +141,7 @@ export function SignupPage() {
               onChange={field.onChange}
             />
           )}
-        />
+        /> */}
 
         {/* Password Field */}
         <div className="relative">
