@@ -145,6 +145,16 @@ class PreTranscriptionRepository:
             *task_ids,
         )
 
+    async def unassignTasksByUser(self, user_id: UUID) -> None:
+        """Delete all incomplete task assignments for a user"""
+        await self.conn.execute(
+            """
+            DELETE FROM task_assignments
+            WHERE user_id = $1 AND completed = FALSE
+            """,
+            user_id,
+        )
+
     # Pre-transcription evaluations
     async def addPreTranscriptionEvaluation(
         self,

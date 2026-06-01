@@ -100,6 +100,50 @@ class PreTranscriptionService:
         except Exception as e:
             raise DBError(f"Failed to get tasks for user {user_id}") from e
 
+    async def unassignUserTasks(self, user_id: UUID) -> None:
+        """Delete all incomplete task assignments for a user"""
+        try:
+            await self.repo.unassignTasksByUser(user_id)
+            logger.info(f"Unassigned all incomplete tasks for user {user_id}")
+        except Exception as e:
+            raise DBError(f"Failed to unassign tasks for user {user_id}") from e
+
+    async def handleLanguagePreferenceChange(
+        self, user_id: UUID, new_language: str
+    ) -> list[TaskAssignment]:
+        """
+        When language preference changes:
+        1. Check if user has incomplete tasks in different language
+        2. If yes, unassign them
+        3. Assign new tasks in the new language
+        """
+        try:
+            # Get user's current incomplete tasks
+            current_tasks = await self.repo.getUserIncompleteTasks(user_id)
+
+            # Check if any task is in a different language
+            tasks_need_unassignment = False
+            for task in current_tasks:
+                sample = await self.repo.getPreTranscribedSampleById(task.sample_id)
+                if sample.language != new_language:
+                    tasks_need_unassignment = True
+                    break
+
+            # Unassign if needed
+            if tasks_need_unassignment:
+                await self.unassignUserTasks(user_id)
+                logger.info(
+                    f"Unassigned tasks for user {user_id} due to language change"
+                )
+
+            # Assign new tasks in the new language
+            new_tasks = await self.assignTasksToUser(user_id)
+            return new_tasks
+        except Exception as e:
+            raise DBError(
+                f"Failed to handle language preference change for user {user_id}"
+            ) from e
+
     # Evaluation submission
     async def submitTaskEvaluation(
         self,
