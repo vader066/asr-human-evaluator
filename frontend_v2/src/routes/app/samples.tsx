@@ -80,6 +80,7 @@ function RouteComponent() {
     try {
       await languageMutation.mutateAsync(selectedLanguage)
       toast.success('Language preference updated successfully!')
+      window.location.reload()
     } catch (err) {
       const errorMsg =
         err instanceof Error
