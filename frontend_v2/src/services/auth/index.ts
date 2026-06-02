@@ -54,8 +54,11 @@ export const AuthService = {
   async refreshToken(): Promise<string | null> {
     try {
       const response = await api.post<{ access_token: string }>('/refresh')
-
       const newToken = response.data.access_token
+      if (!newToken) {
+        this.logout()
+        return null
+      }
       localStorage.setItem('access_token', newToken)
       return newToken
     } catch (error) {
@@ -66,7 +69,7 @@ export const AuthService = {
 
   async logout() {
     localStorage.removeItem('access_token')
-    localStorage.removeItem('user')
+    localStorage.removeItem('user_data')
     api.post('/logout').catch((error) => {
       const serverMessage =
         error.response?.data?.message ?? error.message ?? 'Logout failed'

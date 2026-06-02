@@ -43,6 +43,9 @@ class UserAuth(BaseModel):
 
     class Config:
         from_attributes = True
+        
+class RefreshResponse(BaseModel):
+    access_token: str
 
 class LoginResponse(BaseModel):
     access_token: str 

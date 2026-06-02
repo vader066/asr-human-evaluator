@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, Link } from '@tanstack/react-router'
 import { Loader, Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { FormInput } from '#/components/form-input'
-import { FormSelect } from '#/components/form-select'
 import { signupSchema, type SignupFormData } from '#/schemas/auth'
 import { AuthService } from '#/services/auth'
 
@@ -20,7 +19,6 @@ export function SignupPage() {
     handleSubmit,
     formState: { errors },
     watch,
-    control,
   } = useForm<SignupFormData>({
     resolver: zodResolver(signupSchema),
     mode: 'onBlur',
@@ -49,11 +47,11 @@ export function SignupPage() {
       }
 
       await AuthService.signup(userData)
-      toast.success('Account created successfully! Redirecting to login...')
+      toast.success('Account created successfully!')
 
       // Redirect to login after a short delay
       setTimeout(() => {
-        navigate({ to: '/login' })
+        navigate({ to: '/app/samples' })
       }, 1000)
     } catch (error) {
       const errorMessage =
@@ -66,10 +64,10 @@ export function SignupPage() {
     }
   }
 
-  const roleOptions = [
-    { value: 'evaluator', label: 'Evaluator' },
-    { value: 'admin', label: 'Administrator' },
-  ]
+  // const roleOptions = [
+  //   { value: 'evaluator', label: 'Evaluator' },
+  //   { value: 'admin', label: 'Administrator' },
+  // ]
 
   const passwordStrength = {
     hasUppercase: /[A-Z]/.test(password),
